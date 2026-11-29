@@ -47,7 +47,7 @@
     # Left to right: DP-3, DP-2, DP-1.
     monitors = [
       "DP-3,3840x2160@60,0x0,1.6"
-      "DP-2,2560x1440@165,2400x0,1"
+      "DP-2,2560x1440@144,2400x0,1"
       "DP-1,3840x2160@60,4960x0,1.6"
       "HDMI-A-1,disable"
       ",preferred,auto,auto"
@@ -104,8 +104,8 @@
       core_load = true;
       vram = true;
       ram = true;
-      # Below DP-2's 165 Hz so VRR stays engaged
-      fps_limit = 162;
+      # Below DP-2's 144 Hz so VRR stays engaged
+      fps_limit = 141;
       output_folder = "${config.home.homeDirectory}/mangohud-logs";
     };
   };
