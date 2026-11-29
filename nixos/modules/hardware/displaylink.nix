@@ -4,19 +4,10 @@
 # videoDrivers = [ "displaylink" ]. Needs the vendor zip in the store first; the
 # build error prints the nix-prefetch-url command.
 let
-  # nixpkgs evdi installs the .ko by hand, skipping kmodigest signing, so module
-  # aggregation fails on the missing evdi.ko.cer. Sign after fixup (strip drops signatures).
-  evdi = config.boot.kernelPackages.evdi.overrideAttrs (old: {
-    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.buildPackages.kmodigest ];
-    postFixup = (old.postFixup or "") + ''
-      kmodigest $out/lib/modules/${config.boot.kernelPackages.kernel.modDirVersion}/kernel/drivers/gpu/drm/evdi/evdi.ko
-    '';
-  });
-
-  displaylink = pkgs.displaylink.override { linuxPackages = config.boot.kernelPackages // { inherit evdi; }; };
+  displaylink = pkgs.displaylink.override { linuxPackages = config.boot.kernelPackages; };
 in
 {
-  boot.extraModulePackages = [ evdi ];
+  boot.extraModulePackages = [ config.boot.kernelPackages.evdi ];
   boot.kernelModules = [ "evdi" ];
 
   services.udev.packages = [ displaylink ];
