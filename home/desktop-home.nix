@@ -47,13 +47,16 @@
     # Left to right: DP-3, DP-2, DP-1.
     monitors = [
       "DP-3,3840x2160@60,0x0,1.6"
-      "DP-2,2560x1440@144,2400x0,1"
+      "DP-2,2560x1440@165,2400x0,1"
       "DP-1,3840x2160@60,4960x0,1.6"
       "HDMI-A-1,disable"
       ",preferred,auto,auto"
     ];
     # DP-1/DP-2 hit the 0.57 NVIDIA EINVAL commit loop (zoomed/choppy) on login.
-    commitLoopOutputs = [ "DP-1" "DP-2" ];
+    commitLoopOutputs = [
+      "DP-1"
+      "DP-2"
+    ];
     # mon-remote: headless streaming workspace; mon-local: restore DPMS + focus.
     streaming = {
       enable = true;
@@ -73,9 +76,21 @@
 
   # Workspace-to-monitor binding: DP-2 main, DP-3 left Samsung, DP-1 right Samsung (LU28R550U).
   wayland.windowManager.hyprland.settings.workspace_rule = [
-    { workspace = "1"; monitor = "DP-2"; default = true; }
-    { workspace = "2"; monitor = "DP-3"; default = true; }
-    { workspace = "3"; monitor = "DP-1"; default = true; }
+    {
+      workspace = "1";
+      monitor = "DP-2";
+      default = true;
+    }
+    {
+      workspace = "2";
+      monitor = "DP-3";
+      default = true;
+    }
+    {
+      workspace = "3";
+      monitor = "DP-1";
+      default = true;
+    }
   ];
 
   # Git configuration
@@ -105,7 +120,7 @@
       vram = true;
       ram = true;
       # Below DP-2's 144 Hz so VRR stays engaged
-      fps_limit = 141;
+      fps_limit = 162;
       output_folder = "${config.home.homeDirectory}/mangohud-logs";
     };
   };
@@ -114,8 +129,9 @@
   home = {
     homeDirectory = if pkgs.stdenv.hostPlatform.isDarwin then "/Users/patrick" else "/home/patrick";
     username = "patrick";
-    packages = lib.optional (config.patrick.home.hyprland.notifications.daemon == "hokum")
-      hokum.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    packages = lib.optional (
+      config.patrick.home.hyprland.notifications.daemon == "hokum"
+    ) hokum.packages.${pkgs.stdenv.hostPlatform.system}.default;
   };
 
   nix = {
