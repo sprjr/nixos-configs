@@ -10,6 +10,13 @@
 let
   system = pkgs.stdenv.hostPlatform.system;
   pkgs-stable = nixpkgs-stable.legacyPackages.${system};
+  wake-seanix = pkgs.writeShellApplication {
+    name = "wake-seanix";
+    runtimeInputs = [ pkgs.wakeonlan ];
+    text = ''
+      exec wakeonlan -i "''${1:-255.255.255.255}" 1c:69:7a:9a:9c:3b
+    '';
+  };
 in
 {
   imports = [
@@ -312,6 +319,8 @@ in
       usbutils
       urlwatch
       vim
+      wake-seanix
+      wakeonlan
       wget
       zsh
     ];
