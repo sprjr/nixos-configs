@@ -37,6 +37,9 @@ in
 
     systemd.services.netbird-default-login.wantedBy = [ "multi-user.target" ];
 
+    # Tailscale MagicDNS re-registers its search domain and outranks NetBird for short names
+    services.tailscale.extraUpFlags = [ "--accept-dns=false" ];
+
     # Tailscale's ts-input drops 100.64.0.0/10 sources arriving off netbird0, including loopback
     networking.firewall.extraCommands = ''
       iptables -w -C INPUT -i netbird0 -j ACCEPT 2>/dev/null ||
