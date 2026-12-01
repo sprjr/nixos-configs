@@ -37,10 +37,12 @@ in
 
     systemd.services.netbird-default-login.wantedBy = [ "multi-user.target" ];
 
-    # Tailscale's ts-input drops 100.64.0.0/10 sources arriving off netbird0
+    # Tailscale's ts-input drops 100.64.0.0/10 sources arriving off netbird0, including loopback
     networking.firewall.extraCommands = ''
       iptables -w -C INPUT -i netbird0 -j ACCEPT 2>/dev/null ||
         iptables -w -I INPUT -i netbird0 -j ACCEPT
+      iptables -w -C INPUT -i lo -s 100.92.0.0/16 -j ACCEPT 2>/dev/null ||
+        iptables -w -I INPUT -i lo -s 100.92.0.0/16 -j ACCEPT
     '';
   };
 }
