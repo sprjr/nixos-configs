@@ -170,6 +170,7 @@ let
       fi
     '';
   };
+  monLocal = if streamCfg.enable then monLocalStreaming else monLocalStatic;
 in
 {
   options.patrick.home.hyprland.commitLoopOutputs = mkOption {
@@ -185,7 +186,7 @@ in
   config = mkIf cfg.enable {
     wayland.windowManager.hyprland.settings.monitor = map toMonitorSpec cfg.monitors;
 
-    home.packages = if streamCfg.enable then [ monRemoteStreaming monLocalStreaming ] else [ monLocalStatic ];
+    home.packages = if streamCfg.enable then [ monRemoteStreaming monLocal ] else [ monLocal ];
 
     systemd.user.services.hyprland-commit-loop-fix = mkIf (loopSpecs != [ ]) {
       Unit = {
@@ -196,7 +197,11 @@ in
       Service = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStart = getExe commitLoopFix;
+        # Cycle outputs, then re-apply the layout via mon-local.
+        ExecStart = [
+          (getExe commitLoopFix)
+          (getExe monLocal)
+        ];
       };
       Install.WantedBy = [ "hyprland-session.target" ];
     };
