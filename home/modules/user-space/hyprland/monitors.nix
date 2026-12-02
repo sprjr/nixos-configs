@@ -36,6 +36,9 @@ let
 
   runtimeNameFile = ''"''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr-streaming-output"'';
 
+  # Window address -> workspace snapshot taken by mon-remote, consumed by mon-local.
+  windowStateFile = ''"''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr-streaming-windows.json"'';
+
   # Pinned so Sunshine's output_name can reference it.
   headlessName = "HEADLESS-STREAM";
 
@@ -139,6 +142,12 @@ let
         echo "mon-remote: no headless output recorded -- is hyprland-headless-output.service running?" >&2
         exit 1
       fi
+      # Record pre-session workspaces; kept from the first remon if run repeatedly.
+      if [ ! -f ${windowStateFile} ]; then
+        hyprctl clients -j \
+          | jq '[.[] | select(.workspace.id > 0 and .workspace.id != ${toString streamCfg.workspace}) | {address, ws: .workspace.id}]' \
+          > ${windowStateFile}
+      fi
       hyprctl dispatch "hl.dsp.dpms({ action = \"on\", monitor = \"$headless\" })" || true
       hyprctl dispatch "hl.dsp.focus({ monitor = \"$headless\" })"
       hyprctl dispatch 'hl.dsp.focus({ workspace = ${toString streamCfg.workspace} })'
@@ -157,7 +166,10 @@ let
 
   monLocalStreaming = pkgs.writeShellApplication {
     name = "mon-local";
-    runtimeInputs = [ hyprPkg ];
+    runtimeInputs = [
+      hyprPkg
+      pkgs.jq
+    ];
     text = ''
       ${findInstance}
       headless=$(cat ${runtimeNameFile} 2>/dev/null || true)
@@ -166,6 +178,20 @@ let
         streamCfg.primaryOutput != ""
       ) "hyprctl dispatch 'hl.dsp.focus({ monitor = \"${streamCfg.primaryOutput}\" })'"}
       if [ -n "$headless" ]; then
+        # Move windows off the headless output: recorded workspace, else the now-focused one.
+        headless_id=$(hyprctl monitors all -j | jq -r --arg n "$headless" '.[] | select(.name == $n) | .id')
+        fallback=$(hyprctl activeworkspace -j | jq -r '.id')
+        saved=$(cat ${windowStateFile} 2>/dev/null || echo '[]')
+        if [ -n "$headless_id" ]; then
+          hyprctl clients -j \
+            | jq -r --argjson m "$headless_id" '.[] | select(.monitor == $m) | .address' \
+            | while read -r addr; do
+                ws=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .ws' <<<"$saved")
+                [ -n "$ws" ] || ws=$fallback
+                hyprctl dispatch "hl.dsp.window.move({ window = \"address:$addr\", workspace = $ws, follow = false })" || true
+              done
+        fi
+        rm -f ${windowStateFile}
         hyprctl dispatch "hl.dsp.dpms({ action = \"off\", monitor = \"$headless\" })" || true
       fi
     '';
