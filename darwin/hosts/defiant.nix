@@ -127,6 +127,7 @@ in
       "telegram"
       "thunderbird"
       "vlc"
+      "zennotes/tap/zennotes"
     ];
     taps = [
       #"homebrew/cask-drivers"

@@ -44,6 +44,10 @@
       url = "github:anomalyco/hokum";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    zennotes = {
+      url = "github:ZenNotes/zennotes";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     hyprsession = {
       url = "github:tiecia/hyprsession";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -203,6 +207,7 @@
               ./nixos/modules/network/resolved-dns.nix
               ./nixos/modules/network/netbird-client.nix
               ./nixos/modules/user/patrick.nix
+              ./nixos/modules/desktop/zennotes.nix
               ./nixos/modules/homelab/syncthing-client-preset.nix
               ./nixos/modules/monitoring/alloy.nix
               ./nixos/modules/monitoring/node-exporter.nix
@@ -248,6 +253,7 @@
               ./nixos/modules/monitoring/nix-state-exporter.nix
               ./nixos/modules/monitoring/syncthing-exporter.nix
               ./nixos/modules/user/patrick-desktop.nix
+              ./nixos/modules/desktop/zennotes.nix
             ];
           };
           shikisha = nixpkgs.lib.nixosSystem {
@@ -326,6 +332,7 @@
               ./nixos/modules/network/resolved-dns.nix
               ./nixos/modules/network/netbird-client.nix
               ./nixos/modules/user/patrick.nix
+              ./nixos/modules/desktop/zennotes.nix
               ./nixos/modules/user/whale.nix
               ./nixos/modules/user/seagull.nix
               ./nixos/modules/desktop/whale-desktop.nix
@@ -534,6 +541,7 @@
               ./nixos/modules/network/resolved-dns.nix
               ./nixos/modules/network/netbird-client.nix
               ./nixos/modules/user/patrick.nix
+              ./nixos/modules/desktop/zennotes.nix
               ./nixos/modules/homelab/syncthing-client-preset.nix
               ./nixos/modules/monitoring/alloy.nix
               ./nixos/modules/monitoring/node-exporter.nix
@@ -579,6 +587,7 @@
               ./nixos/modules/network/resolved-dns.nix
               ./nixos/modules/network/netbird-client.nix
               ./nixos/modules/user/patrick.nix
+              ./nixos/modules/desktop/zennotes.nix
               ./nixos/modules/homelab/syncthing-client-preset.nix
               ./nixos/modules/monitoring/alloy.nix
               ./nixos/modules/monitoring/node-exporter.nix
