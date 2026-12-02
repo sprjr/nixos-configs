@@ -12975,7 +12975,8 @@
         "stylix": "stylix",
         "thyx": "thyx",
         "weathr": "weathr",
-        "whale-wallpaper": "whale-wallpaper"
+        "whale-wallpaper": "whale-wallpaper",
+        "zennotes": "zennotes"
       }
     },
     "rust-analyzer-src": {
@@ -19196,6 +19197,26 @@
       "original": {
         "owner": "hyprwm",
         "repo": "xdg-desktop-portal-hyprland",
+        "type": "github"
+      }
+    },
+    "zennotes": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796164315,
+        "narHash": "sha256-oZ1HlTu7p+QRUuc0U67YM3a19T/q/3CmGvnbsnTswrk=",
+        "owner": "ZenNotes",
+        "repo": "zennotes",
+        "rev": "43683ee9dda108deb4fe188dfbc04fc9ec050a4f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ZenNotes",
+        "repo": "zennotes",
         "type": "github"
       }
     },
