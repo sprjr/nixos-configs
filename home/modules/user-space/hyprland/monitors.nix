@@ -95,13 +95,25 @@ let
     '';
   };
 
+  # The unit re-enters mon-local; the flag it exports stops the recursion.
+  restartCommitLoopFix = optionalString (loopSpecs != [ ]) ''
+    if [ -z "''${MON_LOCAL_SKIP_COMMIT_LOOP_FIX:-}" ]; then
+      systemctl --user restart hyprland-commit-loop-fix.service \
+        || echo "mon-local: hyprland-commit-loop-fix restart failed" >&2
+    fi
+  '';
+
   # Non-streaming fallback: re-applies `monitors` verbatim (original enable/disable mechanism).
   monLocalStatic = pkgs.writeShellApplication {
     name = "mon-local";
-    runtimeInputs = [ hyprPkg ];
+    runtimeInputs = [
+      hyprPkg
+      pkgs.systemd
+    ];
     text = ''
       ${findInstance}
       hyprctl eval ${escapeShellArg (evalMonitors cfg.monitors)}
+      ${restartCommitLoopFix}
     '';
   };
 
@@ -169,6 +181,7 @@ let
     runtimeInputs = [
       hyprPkg
       pkgs.jq
+      pkgs.systemd
     ];
     text = ''
       ${findInstance}
@@ -194,6 +207,7 @@ let
         rm -f ${windowStateFile}
         hyprctl dispatch "hl.dsp.dpms({ action = \"off\", monitor = \"$headless\" })" || true
       fi
+      ${restartCommitLoopFix}
     '';
   };
   monLocal = if streamCfg.enable then monLocalStreaming else monLocalStatic;
@@ -223,6 +237,7 @@ in
       Service = {
         Type = "oneshot";
         RemainAfterExit = true;
+        Environment = [ "MON_LOCAL_SKIP_COMMIT_LOOP_FIX=1" ];
         # Cycle outputs, then re-apply the layout via mon-local.
         ExecStart = [
           (getExe commitLoopFix)
