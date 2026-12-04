@@ -1,0 +1,10 @@
+theme "catppuccin-mocha"
+
+behaviour {
+    position "top-right"
+    stay 8
+    show-at-most 5
+    pause-on-hover #true
+    appearance "dark"
+    check-for-updates #false
+}

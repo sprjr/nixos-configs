@@ -37,6 +37,13 @@ in
     })
 
     (mkIf (cfg.notifications.daemon == "hokum") {
+      xdg.configFile."hokum/themes/catppuccin-mocha.kdl".source = ./hokum/catppuccin-mocha.kdl;
+
+      # Hokum rewrites config.kdl when DND or a per-app setting changes, so it stays a real file.
+      home.activation.hokumConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        install -Dm644 ${./hokum/config.kdl} ${config.xdg.configHome}/hokum/config.kdl
+      '';
+
       systemd.user.services.hokum = {
         Unit = {
           Description = "Hokum control center and notification daemon";
