@@ -1,6 +1,8 @@
 { config, pkgs, ... }:
 
 {
+  imports = [ ./gaming-mode.nix ];
+
   services.sunshine = {
     enable = true;
     capSysAdmin = true;
@@ -12,8 +14,6 @@
     };
     settings = {
       port = 47989;
-
-      # mon-remote streams a virtual output, which kms cannot capture.
       capture = "wlr";
       output_name = "HEADLESS-STREAM";
       encoder = "nvenc";
@@ -30,9 +30,11 @@
       lan_encryption_mode = 0;
       fec_percentage = 20;
       min_log_level = "info";
+
+      # xpadneo grabs the virtual pad and leaves it stuck rumbling.
+      gamepad = "x360";
     };
 
-    # mon-remote/mon-local (home/modules/user-space/hyprland/monitors.nix) toggle streaming mode.
     applications.apps = [
       {
         name = "Desktop";
@@ -40,6 +42,10 @@
           {
             do = "mon-remote";
             undo = "mon-local";
+          }
+          {
+            do = "${config.gaming-mode.package}/bin/gaming-mode on stream";
+            undo = "${config.gaming-mode.package}/bin/gaming-mode off stream";
           }
         ];
       }
