@@ -319,6 +319,37 @@ window.control-center > box {
   font-feature-settings: "tnum";
 }
 
+// Status center
+.status {
+  padding: 6px 12px;
+}
+
+.status-dot {
+  -gtk-icon-size: 10px;
+
+  &.ok { color: var(--green); }
+  &.warn { color: var(--yellow); }
+  &.bad { color: var(--red); }
+  &.unknown { color: var(--fg-dim); }
+}
+
+.status-kind {
+  color: var(--fg-dim);
+  font-size: 10px;
+  min-width: 44px;
+}
+
+.status-text {
+  color: var(--fg-dim);
+  font-size: 11px;
+  font-feature-settings: "tnum";
+}
+
+.status-meta {
+  color: var(--yellow);
+  font-size: 11px;
+}
+
 // Ollama
 .ollama-meta {
   color: var(--fg-dim);

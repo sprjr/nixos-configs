@@ -11,6 +11,7 @@ import PowerProfile from "./PowerProfile"
 import Battery from "./Battery"
 import Media from "./Media"
 import Comin from "./Comin"
+import Status from "./Status"
 import Ollama from "./Ollama"
 import { dismiss } from "./Overlay"
 import { createState } from "ags"
@@ -47,6 +48,7 @@ export default function ControlCenter() {
         widthRequest={400}
       >
         <Header />
+        <Status shown={shown} />
         <Comin shown={shown} />
         <Ollama shown={shown} />
         <Network />

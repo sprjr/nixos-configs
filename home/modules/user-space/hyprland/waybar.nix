@@ -96,6 +96,7 @@ let
   ]
   ++ optional (cfg.notifications.daemon == "swaync") "custom/notification"
   ++ [
+    "custom/status"
     "custom/control-center"
   ]
   ++ cfg.waybarExtra;
@@ -219,6 +220,9 @@ in
           animation: comin-pulse 1s ease-in-out infinite alternate;
         }
         #custom-keybinds { color: ${c.base0D}; }
+        #custom-status { color: ${c.base04}; min-width: 20px; }
+        #custom-status.warn { color: ${c.base0A}; }
+        #custom-status.bad { color: ${c.base08}; }
         #clock { color: ${c.base05}; font-weight: bold; }
         #clock.tokyo { color: ${c.base04}; font-size: 11px; }
         #custom-ha-fan.on,
@@ -518,6 +522,14 @@ in
           format = "󱓞";
           tooltip-format = "App launcher (Super Space)";
           on-click = "hyprctl dispatch 'hl.dsp.exec_cmd(\"fuzzel\")'";
+        };
+
+        "custom/status" = {
+          exec = "status-center --waybar";
+          return-type = "json";
+          interval = 60;
+          tooltip = true;
+          on-click = "control-center-toggle";
         };
 
         "custom/control-center" = {
