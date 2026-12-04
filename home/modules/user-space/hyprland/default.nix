@@ -109,6 +109,7 @@ in
     #./widgets/ip.nix
     ./widgets/hwmon.nix
     ./widgets/comin-state.nix
+    ./widgets/status-center.nix
     ./widgets/homeassistant.nix
     ./widgets/timer.nix
     ./widgets/budslink.nix

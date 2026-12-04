@@ -107,6 +107,7 @@ let
         prev = {}
     state = {}
     cards = []
+    summary = []
 
     for t in TARGETS:
         u = props(sec.get(f"unit {t}", []))
@@ -119,6 +120,7 @@ let
         ingress = num(u.get("IPIngressBytes"))
         ph = phase(log) if running else "idle"
         rows = []
+        pct = eta = rate = None
 
         if running:
             moved = ingress if ph == "verifying" else egress
@@ -163,6 +165,21 @@ let
             <table>{table}</table>
             <details><summary>Last log lines</summary><pre>{html.escape(chr(10).join(log))}</pre></details>
           </section>""")
+        summary.append({
+            "name": t,
+            "state": {"run": "running", "ok": "ok", "bad": "failed", "idle": "never"}.get(cls, "unknown"),
+            "badge": badge,
+            "phase": ph,
+            "result": u.get("Result", ""),
+            "last_start": start,
+            "last_finish": stamp(u.get("ExecMainExitTimestamp")),
+            "next": stamp(tm.get("NextElapseUSecRealtime")) if tm.get("UnitFileState") == "enabled" else None,
+            "percent": round(pct, 1) if pct is not None else None,
+            "eta": int(eta) if eta else None,
+            "rate": int(rate) if rate else None,
+            "egress": egress,
+            "ingress": ingress,
+        })
 
     disk = "\n".join(sec.get("disk", []))
     stale = not collected or now - collected > 900
@@ -203,6 +220,11 @@ let
         f.write(page)
     os.chmod(tmp, 0o644)
     os.replace(tmp, OUT)
+    feed = os.path.join(os.path.dirname(OUT), "status.json")
+    with open(feed + ".tmp", "w") as f:
+        json.dump({"generated": collected, "stale": stale, "error": err, "targets": summary}, f)
+    os.chmod(feed + ".tmp", 0o644)
+    os.replace(feed + ".tmp", feed)
     with open(STATE + ".tmp", "w") as f:
         json.dump(state, f)
     os.replace(STATE + ".tmp", STATE)
