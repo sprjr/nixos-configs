@@ -2,7 +2,7 @@
 
 let
   cfg = config.gaming-mode;
-  marker = "/run/user/${toString config.users.users.${cfg.user}.uid}/gaming-mode.active";
+  marker = "/run/gaming-mode.d/active";
   gamingMode = pkgs.writeShellScriptBin "gaming-mode" ''
     marker="${marker}"
     lock="${marker}.lock"
@@ -48,7 +48,7 @@ let
   '';
 in
 
-# Marker-based gaming/streaming mode; gamemode and sunshine toggle /run/user/<uid>/gaming-mode.active.
+# Marker-based gaming/streaming mode; gamemode and sunshine toggle /run/gaming-mode.d/active.
 {
   options.gaming-mode = {
     enable = lib.mkOption {
@@ -59,7 +59,7 @@ in
     user = lib.mkOption {
       type = lib.types.str;
       default = "patrick";
-      description = "User whose /run/user directory holds the marker file.";
+      description = "User who owns the runtime marker directory.";
     };
     package = lib.mkOption {
       type = lib.types.package;
@@ -70,7 +70,9 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    users.users.${cfg.user}.uid = lib.mkDefault 1000;
+    systemd.tmpfiles.rules = [
+      "d /run/gaming-mode.d 0700 ${cfg.user} ${config.users.users.${cfg.user}.group} -"
+    ];
 
     programs.gamemode.settings.custom.start = "${cfg.package}/bin/gaming-mode on game";
     programs.gamemode.settings.custom.stop = "${cfg.package}/bin/gaming-mode off game";
