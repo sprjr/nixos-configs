@@ -532,6 +532,7 @@ in
   sops.secrets."radicale/password" = { };
   sops.secrets."lubelogger/api-key" = { };
   sops.secrets."dawarich/api-key" = { };
+  sops.secrets."netbird/ramen-bot-setup-key-0" = { };
 
   sops.secrets."hermes-agent/soul-triage" = {
     sopsFile = ../../../sops-nix/hermes-soul-triage.md;
@@ -591,6 +592,7 @@ in
       CALDAV_PASSWORD=${config.sops.placeholder."radicale/password"}
       LUBELOGGER_API_KEY=${config.sops.placeholder."lubelogger/api-key"}
       DAWARICH_API_KEY=${config.sops.placeholder."dawarich/api-key"}
+      RAMEN-BOT-SETUP-KEY-0=${config.sops.placeholder."netbird/ramen-bot-setup-key-0"}
     '';
   };
 
@@ -843,9 +845,14 @@ in
     requires = [ "sops-secrets-rendered.service" ];
   };
 
-  networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" "enp0s31f6" ] (
-    iface: {
-      allowedTCPPorts = if iface == "enp0s31f6" then [ 8642 ] else [ 8642 9119 ];
-    }
-  );
+  networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" "enp0s31f6" ] (iface: {
+    allowedTCPPorts =
+      if iface == "enp0s31f6" then
+        [ 8642 ]
+      else
+        [
+          8642
+          9119
+        ];
+  });
 }
