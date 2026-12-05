@@ -16,6 +16,7 @@ in
     home-manager.nixosModules.home-manager
     ../../modules/hardware/ca0132-ae5.nix
     ../../modules/system/esp-tooling.nix
+    ../../modules/gaming/gaming-mode.nix
   ];
 
   # LUKS disk swap is the fallback after zram; zram-only tuning thrashes it.
