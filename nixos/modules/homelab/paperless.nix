@@ -19,6 +19,8 @@
     };
   };
 
+  systemd.services.paperless-scheduler.serviceConfig.TimeoutStartSec = "10min";
+
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 28981 ];
   networking.firewall.interfaces.netbird0.allowedTCPPorts = [ 28981 ];
 }
