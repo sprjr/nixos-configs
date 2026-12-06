@@ -20,7 +20,12 @@
       ghostty
       google-chrome
       kitty
-      legcord
+      (legcord.overrideAttrs (old: {
+        # venmic-x64.node segfaults in its ELF initializer; dlopen failure makes Legcord fall back instead
+        postInstall = ''
+          rm -f "$out/share/lib/legcord/resources/app.asar.unpacked/dist/venmic-"*.node
+        '';
+      }))
       moonlight-qt
       mullvad-vpn
       mumble
