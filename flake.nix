@@ -415,6 +415,7 @@
               ./nixos/modules/homelab/hermes-backup.nix
               ./nixos/modules/homelab/hermes-fileshare.nix
               ./nixos/modules/homelab/frigate-analyzer
+              ./nixos/modules/homelab/blender-mcp.nix
               ./nixos/modules/homelab/ha-events.nix
               (
                 { lib, ... }:

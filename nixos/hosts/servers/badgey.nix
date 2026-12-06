@@ -11,6 +11,8 @@
   services.hermes-fileshare.enable = true;
   homelab.frigate.enable = true;
 
+  services.blender-mcp.enable = true;
+
   services.frigate-analyzer = {
     enable = true;
     # Needs frigate/control-token in sops-nix/sops.yaml
