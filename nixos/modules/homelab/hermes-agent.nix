@@ -55,6 +55,7 @@ let
     "delegation"
     "cronjob"
     "frigate"
+    "blender"
   ];
   coderToolsets = mkToolsets [
     "terminal"
@@ -119,16 +120,19 @@ let
     context_length = 16384;
   };
 
-  # frigate-analyzer MCP server, bound to the hermes-net gateway on the host
-  frigateMcp = ''
+  # MCP servers bound to the hermes-net gateway on the host
+  mcpServers = ''
     mcp_servers:
       frigate:
         url: http://10.89.0.1:8650/mcp
+      blender:
+        url: http://10.89.0.1:8651/mcp
+        timeout: 600
   '';
 
   hermesConfigYaml = pkgs.writeText "hermes-config.yaml" ''
     ${triageModel}
-    ${frigateMcp}
+    ${mcpServers}
     ${triageToolsets}
     delegation:
       max_iterations: 60
@@ -206,7 +210,7 @@ let
 
   homeConfigYaml = pkgs.writeText "hermes-home-config.yaml" ''
     ${homeModel}
-    ${frigateMcp}
+    ${mcpServers}
     ${homeToolsets}
     terminal:
       env: local
