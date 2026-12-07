@@ -81,7 +81,7 @@ in
 
         rpc_bind_addr = "${cfg.netbirdIP}:3901";
         rpc_public_addr = cfg.rpcPublicAddr;
-        rpc_secret = config.sops.secrets.garage_rpc_secret.path;
+        rpc_secret_file = config.sops.secrets.garage_rpc_secret.path;
 
         db_engine = "sqlite";
 
@@ -103,8 +103,8 @@ in
 
         admin = {
           api_bind_addr = "[::]:3903";
-          admin_token = config.sops.secrets.garage_admin_token.path;
-          metrics_token = config.sops.secrets.garage_metrics_token.path;
+          admin_token_file = config.sops.secrets.garage_admin_token.path;
+          metrics_token_file = config.sops.secrets.garage_metrics_token.path;
         };
       };
     };
