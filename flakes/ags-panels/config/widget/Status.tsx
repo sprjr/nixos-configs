@@ -1,6 +1,9 @@
 import AstalIO from "gi://AstalIO"
 import Gtk from "gi://Gtk?version=4.0"
-import { For, createState, Accessor, execAsync, interval } from "ags"
+import { For, createState } from "ags"
+import type { Accessor } from "ags"
+import { execAsync } from "ags/process"
+import { interval } from "ags/time"
 
 // Severity-ordered snapshot from status-center: fleet, backups, disk, units, probes.
 type Severity = "ok" | "warn" | "bad"
