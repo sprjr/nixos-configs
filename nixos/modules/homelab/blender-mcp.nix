@@ -41,7 +41,8 @@ let
     args = ap.parse_args()
 
     srv = make_server()
-    if "host" in inspect.signature(srv.run).parameters:
+    kinds = [p.kind for p in inspect.signature(srv.run).parameters.values()]
+    if inspect.Parameter.VAR_KEYWORD in kinds:
         srv.run(transport="streamable-http", host=args.host, port=args.port)
     else:
         srv.settings.host = args.host
