@@ -135,6 +135,11 @@ let
             state = t.get("state", "unknown")
             if state == "failed":
                 sev, text = "bad", t.get("result") or "failed"
+            elif state == "retrying":
+                sev = "warn"
+                text = f"retry {t.get('attempt') or 0}/{t.get('max_attempts') or '?'}"
+                if t.get("retry_at"):
+                    text += f" next {time.strftime('%H:%M', time.localtime(t['retry_at']))}"
             elif state == "running":
                 sev = "ok"
                 text = t.get("phase", "running")
