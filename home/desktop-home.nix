@@ -142,7 +142,7 @@
     # User-level GC: system nix.gc runs as root and skips ~/.local/state/nix/profiles
     gc = {
       automatic = true;
-      frequency = "weekly";
+      dates = "weekly";
       options = "--delete-older-than 14d";
     };
   };
