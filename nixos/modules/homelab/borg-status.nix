@@ -277,6 +277,8 @@ let
                     ok = jok
                     source = "journal"
                     cleared = "Last run details come from the journal; systemd has cleared this unit's start/finish timestamps."
+            if start is None and finish is None:
+                ok = None
             if ok is None and start is None and finish is None:
                 badge, cls = "never run", "idle"
             elif ok:
