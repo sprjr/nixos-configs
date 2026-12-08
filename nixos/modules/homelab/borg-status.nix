@@ -249,7 +249,7 @@ let
             if sleep_ts is not None:
                 retry_at = sleep_ts + sleep_sec
                 ph = "retry wait"
-                badge, cls = "retrying", "warn"
+                badge, cls = "retrying", "retry"
                 bar = ""
                 failed_for = failed_attempt_duration(events)
                 if attempt:
@@ -306,7 +306,7 @@ let
                         rows.append(("ETA for this phase", duration(eta) if eta else "n/a"))
                         bar = f'<progress max="100" value="{pct:.1f}"></progress> {pct:.1f}%' if pct is not None else "counters unavailable"
                     else:
-                        bar = ""
+                        bar = "bytes only (incremental run)"
                 else:
                     bar = ""
 
@@ -332,7 +332,7 @@ let
           </section>""")
         summary.append({
             "name": t,
-            "state": {"run": "running", "ok": "ok", "bad": "failed", "idle": "never", "warn": "retrying"}.get(cls, "unknown"),
+            "state": {"run": "running", "ok": "ok", "bad": "failed", "idle": "never", "retry": "retrying"}.get(cls, "unknown"),
             "badge": badge,
             "phase": ph,
             "result": u.get("Result", ""),
@@ -371,14 +371,14 @@ let
       section {{ background:var(--card); border-radius:8px; padding:12px 16px; margin:12px 0; }}
       h1 {{ font-size:20px; margin:4px 0; }} h2 {{ font-size:17px; margin:4px 0 8px; }}
       .badge {{ font-size:12px; padding:2px 8px; border-radius:10px; color:var(--card); vertical-align:middle; }}
-      .ok {{ background:var(--ok); }} .bad {{ background:var(--bad); }} .run {{ background:var(--run); }} .idle {{ background:var(--muted); }} .warn {{ background:var(--warn); }}
+      .ok {{ background:var(--ok); }} .bad {{ background:var(--bad); }} .run {{ background:var(--run); }} .idle {{ background:var(--muted); }} .retry {{ background:var(--warn); }}
       progress {{ width:70%; height:14px; vertical-align:middle; }}
       table {{ border-collapse:collapse; width:100%; }} th {{ text-align:left; color:var(--muted); font-weight:500; width:40%; padding:2px 0; }} td {{ padding:2px 0; }}
       pre {{ overflow-x:auto; font-size:12px; white-space:pre-wrap; word-break:break-all; }}
       .warn {{ color:var(--warn); }} .muted {{ color:var(--muted); font-size:13px; }}
     </style></head><body>
     <h1>wopr Immich backups</h1>
-    <p class="muted">Collected {html.escape(when(collected, now))}. Progress is rough: bytes moved vs. {size(EXPECTED)} expected; Progress counts only the current phase of the current attempt; retries restart it.</p>
+    <p class="muted">Collected {html.escape(when(collected, now))}. Progress counts only the current phase of the current attempt; retries restart it.</p>
     {banner}
     {"".join(cards)}
     <section><h2>Disk</h2><pre>{html.escape(disk)}</pre></section>
