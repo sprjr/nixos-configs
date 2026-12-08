@@ -139,6 +139,12 @@
       "nix-command"
       "flakes"
     ];
+    # User-level GC: system nix.gc runs as root and skips ~/.local/state/nix/profiles
+    gc = {
+      automatic = true;
+      frequency = "weekly";
+      options = "--delete-older-than 14d";
+    };
   };
 
   programs.caelestia = lib.mkIf (config.patrick.home.hyprland.shell == "caelestia") {
