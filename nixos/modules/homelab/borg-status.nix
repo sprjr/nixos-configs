@@ -15,6 +15,7 @@ let
   render = pkgs.writeScript "borg-status-render.py" ''
     #!${pkgs.python3}/bin/python3
     import html, json, os, re, sys, time
+    from datetime import datetime
 
     RAW, ERR, STATE, OUT = sys.argv[1:5]
     EXPECTED = int(sys.argv[5])
@@ -104,6 +105,40 @@ let
                 if needle in line:
                     return name
         return "starting"
+
+
+    def log_time(line):
+        m = re.match(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2})?)", line.strip())
+        if not m:
+            return None
+        try:
+            return int(datetime.fromisoformat(m.group(1)).timestamp())
+        except ValueError:
+            return None
+
+
+    def journal_finish(log):
+        for line in reversed(log):
+            if re.search(r"Finished borgmatic@[\w-]+\.service", line):
+                t = log_time(line)
+                if t is not None:
+                    return t
+        for line in reversed(log):
+            t = log_time(line)
+            if t is not None:
+                return t
+        return None
+
+
+    def journal_result(log):
+        bad = ("Exiting due to TERM signal", "returned non-zero exit status", "Error running", "Backup failed")
+        for line in reversed(log):
+            for m in bad:
+                if m in line:
+                    return False
+            if "Successfully ran configuration file" in line:
+                return True
+        return None
 
 
     def parse_events(lines):
@@ -219,20 +254,42 @@ let
         rate = None
         moved = None
         ph = "idle"
+        cleared = ""
+        source = None
+        finish = stamp(u.get("ExecMainExitTimestamp"))
         rows = []
 
         if not running:
             result = u.get("Result", "unknown")
-            ok = result == "success" and u.get("ExecMainStatus", "0") == "0"
-            if ok and not seeded:
-                seeded = True
-            badge, cls = ("last run ok", "ok") if ok else (f"last run: {result}", "bad")
-            if not start:
+            ok = (result == "success" and u.get("ExecMainStatus", "0") == "0") if result and result != "unknown" else None
+            if not start or not finish:
+                jf = journal_finish(log)
+                jok = journal_result(log)
+                mem = p.get("last") or {}
+                if mem.get("start") is not None and (jf is None or (mem.get("finish") or 0) >= jf - 300):
+                    start = start or mem.get("start")
+                    finish = finish or mem.get("finish") or jf
+                    ok = mem.get("ok") if mem.get("ok") is not None else jok
+                    source = "sampled"
+                    cleared = "Last run details come from an earlier sample; systemd has cleared this unit's start/finish timestamps."
+                elif jf is not None:
+                    finish = finish or jf
+                    ok = jok
+                    source = "journal"
+                    cleared = "Last run details come from the journal; systemd has cleared this unit's start/finish timestamps."
+            if ok is None and start is None and finish is None:
                 badge, cls = "never run", "idle"
+            elif ok:
+                badge, cls = "last run ok", "ok"
+                seeded = True
+            elif ok is False:
+                badge, cls = (f"last run: {result}" if result and result != "unknown" else "last run failed"), "bad"
+            else:
+                badge, cls = "last run: unknown", "idle"
             bar = ""
             rows += [
                 ("Last start", when(start, now)),
-                ("Last finish", when(stamp(u.get("ExecMainExitTimestamp")), now)),
+                ("Last finish", when(finish, now)),
             ]
         else:
             attempt, max_attempts = find_attempt(events)
@@ -310,6 +367,15 @@ let
                 else:
                     bar = ""
 
+        last = p.get("last") or {}
+        if running and start and last.get("start") != start:
+            last = {"start": start, "finish": None, "ok": None, "recorded": collected}
+        elif not running and source is not None:
+            if source == "journal":
+                last = {"start": start, "finish": finish, "ok": ok, "recorded": collected}
+        elif not running and start and finish:
+            last = {"start": start, "finish": finish, "ok": ok, "recorded": collected}
+
         state[t] = {
             "t": collected,
             "start": start,
@@ -319,25 +385,30 @@ let
             "moved": moved,
             "rate": rate,
             "seeded": seeded,
+            "last": last,
         }
 
         rows.append(("Next scheduled", when(stamp(tm.get("NextElapseUSecRealtime")), now) if tm.get("UnitFileState") == "enabled" else "timer not enabled"))
         table = "".join(f"<tr><th>{html.escape(k)}</th><td>{html.escape(str(v))}</td></tr>" for k, v in rows)
+        note_html = f'<p class="muted">{html.escape(cleared)}</p>' if cleared else ""
         cards.append(f"""
           <section>
             <h2>{t} <span class="badge {cls}">{html.escape(badge)}</span></h2>
+            {note_html}
             <div class="bar">{bar}</div>
             <table>{table}</table>
             <details><summary>Last log lines</summary><pre>{html.escape(chr(10).join(log))}</pre></details>
           </section>""")
         summary.append({
             "name": t,
-            "state": {"run": "running", "ok": "ok", "bad": "failed", "idle": "never", "retry": "retrying"}.get(cls, "unknown"),
+            "state": ("never" if badge == "never run" else
+                      {"run": "running", "ok": "ok", "bad": "failed", "idle": "idle", "retry": "retrying"}.get(cls, "unknown")),
             "badge": badge,
             "phase": ph,
             "result": u.get("Result", ""),
             "last_start": start,
-            "last_finish": stamp(u.get("ExecMainExitTimestamp")),
+            "last_finish": finish,
+            "last_source": source or "",
             "next": stamp(tm.get("NextElapseUSecRealtime")) if tm.get("UnitFileState") == "enabled" else None,
             "percent": round(pct, 4) if pct is not None else None,
             "eta": int(eta) if eta else None,
