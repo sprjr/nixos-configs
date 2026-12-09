@@ -4,6 +4,7 @@ let
   port = 8095;
   stateDir = "/var/lib/borg-status";
   wwwDir = "${stateDir}/www";
+  promDir = "/var/lib/prometheus-node-exporter/textfile";
 
   # Rough size of one full archive: Immich Server Stats, 2026-11-27 (2.79 TiB)
   expectedBytes = 3067589649612;
@@ -528,6 +529,130 @@ let
     fi
     exec ${pkgs.python3}/bin/python3 -m http.server --bind "$ip4" --directory ${wwwDir} ${toString port}
   '';
+
+  metrics = pkgs.writeScript "borg-status-metrics.py" ''
+    #!${pkgs.python3}/bin/python3
+    """Render wopr borgmatic status.json into Prometheus textfile metrics."""
+    import json
+    import os
+    import sys
+    import time
+
+    SRC, OUT = sys.argv[1:3]
+    STATE_CODE = {
+        "never": 0,
+        "ok": 1,
+        "failed": 2,
+        "running": 3,
+        "retrying": 4,
+        "idle": 5,
+        "unknown": 6,
+    }
+
+
+    def esc(v):
+        return str(v).replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
+
+
+    def main():
+        try:
+            with open(SRC) as f:
+                data = json.load(f)
+        except (OSError, ValueError) as e:
+            data = {"generated": 0, "stale": True, "error": str(e), "targets": []}
+
+        now = int(time.time())
+        generated = int(data.get("generated") or 0)
+        targets = data.get("targets") or []
+
+        lines = []
+        seen_types = set()
+
+        def emit(name, help_text, samples, kind="gauge"):
+            if name not in seen_types:
+                lines.append("# HELP %s %s" % (name, help_text))
+                lines.append("# TYPE %s %s" % (name, kind))
+                seen_types.add(name)
+            for labels, value in samples:
+                lset = "{%s}" % labels if labels else ""
+                lines.append("%s%s %s" % (name, lset, value))
+
+        emit("borgmatic_collected_timestamp_seconds", "Unix time wopr's status was collected",
+             [("", generated)])
+        if generated:
+            emit("borgmatic_status_age_seconds", "Seconds since wopr's status was collected",
+                 [("", max(0, now - generated))])
+        emit("borgmatic_stale", "1 if the status feed is older than 15 minutes",
+             [("", 1 if data.get("stale") else 0)])
+        emit("borgmatic_collector_error", "1 if the last collection attempt failed",
+             [("", 1 if data.get("error") else 0)])
+
+        code = []
+        onehot = []
+        success = []
+        start = []
+        finish = []
+        duration = []
+        nxt = []
+        running = []
+        retrying = []
+        attempt = []
+        progress = []
+        egress = []
+        ingress = []
+
+        for t in targets:
+            name = esc(t.get("name", "?"))
+            tgt = 'target="%s"' % name
+            state = t.get("state", "unknown")
+            code.append((tgt, STATE_CODE.get(state, 6)))
+            onehot.append(('%s,state="%s"' % (tgt, esc(state)), 1))
+            if state == "ok":
+                success.append((tgt, 1))
+            elif state == "failed":
+                success.append((tgt, 0))
+            if t.get("last_start"):
+                start.append((tgt, int(t["last_start"])))
+            if t.get("last_finish"):
+                finish.append((tgt, int(t["last_finish"])))
+            if t.get("last_start") and t.get("last_finish"):
+                duration.append((tgt, max(0, int(t["last_finish"]) - int(t["last_start"]))))
+            if t.get("next"):
+                nxt.append((tgt, int(t["next"])))
+            running.append((tgt, 1 if state == "running" else 0))
+            retrying.append((tgt, 1 if state == "retrying" else 0))
+            attempt.append((tgt, int(t.get("attempt") or 0)))
+            if t.get("percent") is not None:
+                progress.append((tgt, t["percent"]))
+            if t.get("egress") is not None:
+                egress.append((tgt, int(t["egress"])))
+            if t.get("ingress") is not None:
+                ingress.append((tgt, int(t["ingress"])))
+
+        emit("borgmatic_state_code", "Target state (0 never, 1 ok, 2 failed, 3 running, 4 retrying, 5 idle, 6 unknown)", code)
+        emit("borgmatic_state", "One-hot target state", onehot)
+        emit("borgmatic_last_run_success", "1 if the last completed run succeeded, 0 if it failed", success)
+        emit("borgmatic_last_run_start_timestamp_seconds", "Last run start time", start)
+        emit("borgmatic_last_run_finish_timestamp_seconds", "Last run finish time", finish)
+        emit("borgmatic_last_run_duration_seconds", "Duration of the last run", duration)
+        emit("borgmatic_next_run_timestamp_seconds", "Next scheduled run", nxt)
+        emit("borgmatic_running", "1 while the target's unit is running", running)
+        emit("borgmatic_retrying", "1 while the target is waiting to retry", retrying)
+        emit("borgmatic_attempt", "Current retry attempt number", attempt)
+        emit("borgmatic_progress_ratio", "Progress through the current phase (0-1)", progress)
+        emit("borgmatic_egress_bytes", "Bytes sent by the last run", egress)
+        emit("borgmatic_ingress_bytes", "Bytes received by the last run", ingress)
+
+        tmp = OUT + ".tmp"
+        with open(tmp, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, OUT)
+
+
+    if __name__ == "__main__":
+        main()
+  '';
 in
 {
   users.users.borg-status = {
@@ -576,6 +701,25 @@ in
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnBootSec = "2min";
+      OnUnitActiveSec = "5min";
+    };
+  };
+
+  # Same status.json, republished as textfile metrics for Grafana
+  systemd.services.borg-status-metrics = {
+    description = "Export wopr borgmatic status as Prometheus metrics";
+    after = [ "borg-status-collect.service" ];
+    wants = [ "borg-status-collect.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${metrics} ${wwwDir}/status.json ${promDir}/borgmatic.prom";
+    };
+  };
+
+  systemd.timers.borg-status-metrics = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "3min";
       OnUnitActiveSec = "5min";
     };
   };
