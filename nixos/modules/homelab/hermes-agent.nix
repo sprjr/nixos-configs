@@ -656,6 +656,8 @@ in
     restartTriggers = [
       config.sops.templates."hermes-profile-env".file
       config.sops.templates."hermes-default-env".file
+      ./hermes-plugins/memos/__init__.py
+      ./hermes-plugins/memos/plugin.yaml
     ];
     serviceConfig = {
       Type = "oneshot";
@@ -689,6 +691,12 @@ in
         config.sops.secrets."hermes-agent/ref-monitoring".path
       } /var/lib/hermes-agent/references/monitoring-api.md
       chmod 644 /var/lib/hermes-agent/references/*.md
+
+      # Memory provider plugins
+      mkdir -p /var/lib/hermes-agent/plugins
+      rm -rf /var/lib/hermes-agent/plugins/memos
+      cp -r ${./hermes-plugins/memos} /var/lib/hermes-agent/plugins/memos
+      chmod -R a+rX /var/lib/hermes-agent/plugins
 
       # Coder profile
       cp ${coderConfigYaml} /var/lib/hermes-agent/profiles/coder/config.yaml
