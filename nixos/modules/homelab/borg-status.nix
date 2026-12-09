@@ -99,6 +99,10 @@ let
         return f"{s // 86400}d {s % 86400 // 3600}h {s % 3600 // 60}m"
 
 
+    def scrub(line):
+        return re.sub(r'("topic"\s*:\s*")[^"]*(")', r"\1<redacted>\2", line)
+
+
     def phase_from_log(log):
         for line in reversed(log):
             for needle, name in LOG_PHASES:
@@ -399,7 +403,7 @@ let
             {note_html}
             <div class="bar">{bar}</div>
             <table>{table}</table>
-            <details><summary>Last log lines</summary><pre>{html.escape(chr(10).join(log))}</pre></details>
+            <details><summary>Last log lines</summary><pre>{html.escape(chr(10).join(scrub(l) for l in log))}</pre></details>
           </section>""")
         summary.append({
             "name": t,
