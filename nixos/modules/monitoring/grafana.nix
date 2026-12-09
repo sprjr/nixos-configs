@@ -73,7 +73,8 @@ let
 
   seleyaDashboard = colorByHost (builtins.fromJSON (builtins.readFile ./dashboards/seleya.json));
 
-  # services-overview + ha-frigate skip colorByHost: their series are probe URLs/jobs, not hosts.
+  # services-overview, ha-frigate and borgmatic skip colorByHost: their series are
+  # probe URLs/jobs/repositories, not hosts.
   dashboardDir = pkgs.linkFarm "grafana-dashboards" [
     {
       name = "homelab-overview.json";
@@ -102,6 +103,10 @@ let
     {
       name = "seleya.json";
       path = pkgs.writeText "seleya.json" (builtins.toJSON seleyaDashboard);
+    }
+    {
+      name = "borgmatic.json";
+      path = ./dashboards/borgmatic.json;
     }
     {
       name = "frigate-analyzer.json";
