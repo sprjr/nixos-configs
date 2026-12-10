@@ -41,7 +41,7 @@ in
 
     systemd.services.memos.serviceConfig = {
       Restart = "always";
-      RestartSec = 5;
+      RestartSec = lib.mkForce 5;
     };
 
     networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" ] (iface: {
