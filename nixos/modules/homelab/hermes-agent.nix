@@ -116,17 +116,16 @@ let
 
   localModel = mkModelBlock {
     model = "gemma3:4b";
-    base_url = "http://host.containers.internal:11434/v1";
+    base_url = "http://127.0.0.1:11434/v1";
     context_length = 16384;
   };
 
-  # MCP servers bound to the hermes-net gateway on the host
   mcpServers = ''
     mcp_servers:
       frigate:
-        url: http://10.89.0.1:8650/mcp
+        url: http://127.0.0.1:8650/mcp
       blender:
-        url: http://10.89.0.1:8651/mcp
+        url: http://127.0.0.1:8651/mcp
         timeout: 600
   '';
 
@@ -630,23 +629,6 @@ in
     "d /var/lib/hermes-agent/references 0755 root root -"
   ];
 
-  systemd.services.hermes-network-init = {
-    description = "Create Hermes Agent Podman network";
-    wantedBy = [ "multi-user.target" ];
-    before = [ "podman-hermes-agent.service" ];
-    after = [ "podman.service" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-    path = [ config.virtualisation.podman.package ];
-    script = ''
-      if ! podman network exists hermes-net 2>/dev/null; then
-        podman network create hermes-net --subnet 10.89.0.0/24 --gateway 10.89.0.1
-      fi
-    '';
-  };
-
   systemd.services.hermes-agent-init = {
     description = "Deploy Hermes Agent configuration and profiles";
     wantedBy = [ "multi-user.target" ];
@@ -656,6 +638,8 @@ in
     restartTriggers = [
       config.sops.templates."hermes-profile-env".file
       config.sops.templates."hermes-default-env".file
+      ./hermes-plugins/memos/__init__.py
+      ./hermes-plugins/memos/plugin.yaml
     ];
     serviceConfig = {
       Type = "oneshot";
@@ -689,6 +673,12 @@ in
         config.sops.secrets."hermes-agent/ref-monitoring".path
       } /var/lib/hermes-agent/references/monitoring-api.md
       chmod 644 /var/lib/hermes-agent/references/*.md
+
+      # Memory provider plugins
+      mkdir -p /var/lib/hermes-agent/plugins
+      rm -rf /var/lib/hermes-agent/plugins/memos
+      cp -r ${./hermes-plugins/memos} /var/lib/hermes-agent/plugins/memos
+      chmod -R a+rX /var/lib/hermes-agent/plugins
 
       # Coder profile
       cp ${coderConfigYaml} /var/lib/hermes-agent/profiles/coder/config.yaml
@@ -730,80 +720,11 @@ in
     '';
   };
 
-  systemd.services.hermes-dashboard-proxy = {
-    description = "Proxy Hermes dashboard to VPN interfaces";
-    after = [
-      "network-online.target"
-      "tailscaled.service"
-      "netbird-default.service"
-      "podman-hermes-agent.service"
-    ];
-    wants = [ "network-online.target" ];
-    wantedBy = [ "multi-user.target" ];
-    path = [
-      pkgs.socat
-      pkgs.iproute2
-      pkgs.jq
-    ];
-    serviceConfig = {
-      # One listener per VPN interface that has an address; exit when any dies so systemd restarts all.
-      ExecStart = pkgs.writeShellScript "hermes-dashboard-proxy" ''
-        for ip4 in $(ip -4 -j addr show | jq -r '
-          .[].addr_info[]? | select(.family == "inet") | .local
-          | select((split(".") | map(tonumber)) as $o
-                   | $o[0] == 100 and $o[1] >= 64 and $o[1] <= 127)'); do
-          socat TCP-LISTEN:9119,bind="$ip4",reuseaddr,fork TCP:127.0.0.1:9119 &
-        done
-        wait -n
-      '';
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-  };
-
-  systemd.services.hermes-api-proxy = {
-    description = "Proxy Hermes API to LAN and VPN interfaces";
-    after = [
-      "network-online.target"
-      "tailscaled.service"
-      "netbird-default.service"
-      "podman-hermes-agent.service"
-    ];
-    wants = [ "network-online.target" ];
-    wantedBy = [ "multi-user.target" ];
-    path = [
-      pkgs.socat
-      pkgs.iproute2
-      pkgs.jq
-    ];
-    serviceConfig = {
-      ExecStart = pkgs.writeShellScript "hermes-api-proxy" ''
-        for ip4 in $(ip -4 -j addr show | jq -r '
-          .[].addr_info[]? | select(.family == "inet") | .local
-          | select(startswith("127.") | not)'); do
-          socat TCP-LISTEN:8642,bind="$ip4",reuseaddr,fork TCP:127.0.0.1:8642 &
-        done
-        wait -n
-      '';
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-  };
-
   virtualisation.oci-containers.containers.hermes-agent = {
     image = "docker.io/nousresearch/hermes-agent:v0.23.3";
     autoStart = true;
     extraOptions = [
-      "--network=hermes-net"
-      "--ip=10.89.0.2"
-      "--add-host=host.containers.internal:host-gateway"
-      "--add-host=shikisha:100.67.20.13"
-      "--add-host=shikisha-nb:100.92.80.240"
-      "--add-host=wopr:100.100.21.96"
-      "-p"
-      "127.0.0.1:9119:9119"
-      "-p"
-      "127.0.0.1:8642:8642"
+      "--network=host"
       "--cap-drop=ALL"
       "--cap-add=DAC_OVERRIDE"
       "--cap-add=CHOWN"
