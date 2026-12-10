@@ -44,6 +44,8 @@ in
       RestartSec = 5;
     };
 
-    networking.firewall.interfaces.netbird0.allowedTCPPorts = [ cfg.port ];
+    networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" ] (iface: {
+      allowedTCPPorts = [ cfg.port ];
+    });
   };
 }
