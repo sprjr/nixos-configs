@@ -21,6 +21,11 @@
     mode = "0400";
   };
 
+  sops.secrets."mosquitto/pixel6pro-password" = {
+    owner = "mosquitto";
+    mode = "0400";
+  };
+
   services.mosquitto = {
     enable = true;
     package = pkgs.mosquitto;
@@ -39,6 +44,10 @@
         users.hermes = {
           acl = [ "read frigate/#" ];
           passwordFile = config.sops.secrets."mosquitto/hermes-password".path;
+        };
+        users.pixel6pro = {
+          acl = [ "readwrite satellite/pixel6pro/#" ];
+          passwordFile = config.sops.secrets."mosquitto/pixel6pro-password".path;
         };
         settings.allow_anonymous = false;
       }
