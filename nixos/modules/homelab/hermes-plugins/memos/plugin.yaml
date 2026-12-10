@@ -1,0 +1,7 @@
+name: memos
+version: 1.0.0
+description: "Memos — mirror agent turns and memory writes into a usememos instance."
+requires_env:
+  - MEMOS_TOKEN
+config_keys:
+  - memory.memos

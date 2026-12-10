@@ -25,6 +25,7 @@ in
     ../../modules/homelab/vikunja.nix
     ../../modules/homelab/donetick.nix
     ../../modules/homelab/kiwix-server.nix
+    ../../modules/homelab/memos.nix
     # Systemd Timers
     ../../hosts/shikisha/cron/docker-findmy-restart.nix
     ../../modules/system/esp-tooling.nix
@@ -263,6 +264,11 @@ in
 
   homelab.kiwix-server = {
     enable = true;
+  };
+
+  homelab.memos = {
+    enable = true;
+    instanceUrl = "http://100.67.20.13:5230";
   };
 
   networking.iproute2.enable = true;
