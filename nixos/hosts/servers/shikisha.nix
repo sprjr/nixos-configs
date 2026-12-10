@@ -268,7 +268,7 @@ in
 
   homelab.memos = {
     enable = true;
-    instanceUrl = "http://100.67.20.13:5230";
+    instanceUrl = "http://shikisha:5230";
   };
 
   networking.iproute2.enable = true;
