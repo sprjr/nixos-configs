@@ -264,6 +264,117 @@ print(color)
     ${timer-countdown-sh}/bin/timer-countdown.sh "$DURATION" &
     disown
   '';
+  # Voice gate: poll select.hermes_voice and show the active mode
+  hermes-voice-state-sh = pkgs.writeShellScriptBin "hermes-voice-state.sh" ''
+    TOKEN=$(cat /run/secrets/ha_token)
+    STATE=$(${pkgs.curl}/bin/curl -sf -H "Authorization: Bearer $TOKEN" \
+      http://shikisha:8123/api/states/select.hermes_voice | ${pkgs.jq}/bin/jq -r '.state')
+    case "$STATE" in
+      both) sketchybar --set "$NAME" icon.color=0xff81a1c1 label="both" ;;
+      text) sketchybar --set "$NAME" icon.color=0xffeceff4 label="text" ;;
+      *)    sketchybar --set "$NAME" icon.color=0xff57627A label="" ;;
+    esac
+  '';
+  # Voice gate: flip between text and both, then refresh the label
+  hermes-voice-click-sh = pkgs.writeShellScriptBin "hermes-voice-click.sh" ''
+    TOKEN=$(cat /run/secrets/ha_token)
+    STATE=$(${pkgs.curl}/bin/curl -sf -H "Authorization: Bearer $TOKEN" \
+      http://shikisha:8123/api/states/select.hermes_voice | ${pkgs.jq}/bin/jq -r '.state')
+    if [ "$STATE" = "both" ]; then NEXT=text; else NEXT=both; fi
+    ${pkgs.curl}/bin/curl -sf -X POST \
+      -H "Authorization: Bearer $TOKEN" \
+      -H "Content-Type: application/json" \
+      http://shikisha:8123/api/services/select/select_option \
+      -d "{\"entity_id\":\"select.hermes_voice\",\"option\":\"$NEXT\"}" > /dev/null
+    sleep 0.3
+    NAME=hermes_voice ${hermes-voice-state-sh}/bin/hermes-voice-state.sh
+  '';
+  public-ip-sh = pkgs.writeShellScriptBin "public-ip.sh" ''
+    IP=$(${pkgs.curl}/bin/curl -sf --max-time 5 https://ifconfig.me | tr -d '[:space:]')
+    [ -z "$IP" ] && IP="offline"
+    sketchybar --set "$NAME" label="$IP"
+  '';
+  network-sh = pkgs.writeShellScriptBin "network.sh" ''
+    IFACE=$(route -n get default 2>/dev/null | awk '/interface:/{print $2}')
+    if [ -z "$IFACE" ]; then
+      sketchybar --set "$NAME" icon="󰤮" icon.color=0xff57627A label="offline"
+      exit 0
+    fi
+    case "$IFACE" in
+      en0|en1)
+        SSID=$(ipconfig getsummary "$IFACE" 2>/dev/null | awk -F' SSID : ' '/SSID/{print $2; exit}')
+        if [ -n "$SSID" ]; then
+          sketchybar --set "$NAME" icon="󰤨" label="$SSID"
+        else
+          sketchybar --set "$NAME" icon="󰈀" label="wired"
+        fi
+        ;;
+      *) sketchybar --set "$NAME" icon="󰈀" label="$IFACE" ;;
+    esac
+  '';
+  vpn-sh = pkgs.writeShellScriptBin "vpn.sh" ''
+    TS=/Applications/Tailscale.app/Contents/MacOS/Tailscale
+    if [ ! -x "$TS" ]; then sketchybar --set "$NAME" drawing=off; exit 0; fi
+    STATE=$("$TS" status --json 2>/dev/null | ${pkgs.jq}/bin/jq -r '.BackendState')
+    if [ "$STATE" = "Running" ]; then
+      sketchybar --set "$NAME" icon="󰒃" icon.color=0xff81a1c1 drawing=on
+    else
+      sketchybar --set "$NAME" icon="󰒃" icon.color=0xff57627A drawing=on
+    fi
+  '';
+  volume-sh = pkgs.writeShellScriptBin "volume.sh" ''
+    VOL=$(osascript -e 'output volume of (get volume settings)')
+    MUTED=$(osascript -e 'output muted of (get volume settings)')
+    if [ "$MUTED" = "true" ] || [ "$VOL" = "0" ]; then
+      ICON="󰖁"
+    elif [ "$VOL" -lt 35 ]; then
+      ICON="󰕿"
+    else
+      ICON="󰕾"
+    fi
+    sketchybar --set "$NAME" icon="$ICON" label="$VOL%"
+  '';
+  volume-click-sh = pkgs.writeShellScriptBin "volume-click.sh" ''
+    MUTED=$(osascript -e 'output muted of (get volume settings)')
+    if [ "$MUTED" = "true" ]; then
+      osascript -e 'set volume without output muted'
+    else
+      osascript -e 'set volume with output muted'
+    fi
+    ${volume-sh}/bin/volume.sh
+  '';
+  bluetooth-sh = pkgs.writeShellScriptBin "bluetooth.sh" ''
+    if [ "$(${pkgs.blueutil}/bin/blueutil --power)" = "1" ]; then
+      N=$(${pkgs.blueutil}/bin/blueutil --connected | grep -c 'address:')
+      if [ "$N" -gt 0 ]; then
+        sketchybar --set "$NAME" icon="󰂯" icon.color=0xff81a1c1 label="$N"
+      else
+        sketchybar --set "$NAME" icon="󰂯" icon.color=0xffeceff4 label=""
+      fi
+    else
+      sketchybar --set "$NAME" icon="󰂲" icon.color=0xff57627A label=""
+    fi
+  '';
+  input-lang-sh = pkgs.writeShellScriptBin "input-lang.sh" ''
+    SRC=$(defaults read com.apple.HIToolbox AppleCurrentKeyboardLayoutInputSourceID 2>/dev/null)
+    case "$SRC" in
+      *Japanese*) LABEL="JA" ;;
+      *ABC*|*US*) LABEL="US" ;;
+      *) LABEL=''${SRC##*.} ;;
+    esac
+    sketchybar --set "$NAME" label="$LABEL"
+  '';
+  screenshot-sh = pkgs.writeShellScriptBin "screenshot.sh" ''
+    ${pkgs.coreutils}/bin/sleep 0.3
+    screencapture -i -c
+    osascript -e 'display notification "Screenshot copied to clipboard" with title "Sketchybar"'
+  '';
+  color-picker-sh = pkgs.writeShellScriptBin "color-picker.sh" ''
+    open -a "Digital Color Meter"
+  '';
+  tokyo-clock-sh = pkgs.writeShellScriptBin "tokyo-clock.sh" ''
+    sketchybar --set "$NAME" label="JST $(TZ=Asia/Tokyo date '+%H:%M')"
+  '';
 in {
 
   options = {
@@ -414,6 +525,20 @@ in {
             --set ha_lamp update_freq=30 \
             --set ha_lamp script="${ha-lamp-state-sh}/bin/ha-lamp-state.sh" \
             --set ha_lamp click_script="${ha-lamp-click-sh}/bin/ha-lamp-click.sh" \
+          # VOICE GATE (select.hermes_voice) - click flips text <-> both
+          sketchybar -m --add item hermes_voice left \
+            --set hermes_voice icon=󰍬 \
+            --set hermes_voice icon.padding_left=5 \
+            --set hermes_voice icon.padding_right=5 \
+            --set hermes_voice label.padding_right=5 \
+            --set hermes_voice label.padding_left=3 \
+            --set hermes_voice background.color=0xff57627A \
+            --set hermes_voice background.height=21 \
+            --set hermes_voice background.padding_left=7 \
+            --set hermes_voice update_freq=10 \
+            --set hermes_voice script="${hermes-voice-state-sh}/bin/hermes-voice-state.sh" \
+            --set hermes_voice click_script="${hermes-voice-click-sh}/bin/hermes-voice-click.sh"
+
 
           # OFFICE FAN 5M (script.turn_on_office_fan_for_5m)
           sketchybar -m --add item ha_script left \
@@ -529,6 +654,19 @@ in {
             --set timer.60m icon.padding_right=5 \
             --set timer.60m label.padding_right=10 \
             --set timer.60m click_script="${timer-start-sh}/bin/timer-start.sh 3600" \
+          # PUBLIC IP
+          sketchybar -m --add item public_ip left \
+            --set public_ip icon=󰖟 \
+            --set public_ip icon.padding_left=5 \
+            --set public_ip icon.padding_right=5 \
+            --set public_ip label.padding_right=5 \
+            --set public_ip label.padding_left=3 \
+            --set public_ip background.color=0xff57627A \
+            --set public_ip background.height=21 \
+            --set public_ip background.padding_left=7 \
+            --set public_ip update_freq=300 \
+            --set public_ip script="${public-ip-sh}/bin/public-ip.sh"
+
 
           # STEAM LAUNCHER
           sketchybar -m --add item steam left \
@@ -577,6 +715,110 @@ in {
             --set battery background.padding_right=7 \
             --set battery update_freq=10 \
             --set battery script="${battery-sh}/bin/battery.sh" \
+
+          # TOKYO CLOCK
+          sketchybar -m --add item tokyo_clock right \
+            --set tokyo_clock icon= \
+            --set tokyo_clock icon.padding_left=8 \
+            --set tokyo_clock icon.padding_right=0 \
+            --set tokyo_clock label.padding_right=8 \
+            --set tokyo_clock label.padding_left=6 \
+            --set tokyo_clock label.color=0xffeceff4 \
+            --set tokyo_clock background.color=0xff57627A \
+            --set tokyo_clock background.height=21 \
+            --set tokyo_clock background.padding_right=7 \
+            --set tokyo_clock update_freq=60 \
+            --set tokyo_clock script="${tokyo-clock-sh}/bin/tokyo-clock.sh"
+
+          # NETWORK (SSID or interface)
+          sketchybar -m --add item network right \
+            --set network icon=󰤨 \
+            --set network icon.padding_left=8 \
+            --set network icon.padding_right=6 \
+            --set network label.padding_right=8 \
+            --set network label.color=0xffeceff4 \
+            --set network background.color=0xff57627A \
+            --set network background.height=21 \
+            --set network background.padding_right=7 \
+            --set network update_freq=30 \
+            --set network script="${network-sh}/bin/network.sh" \
+            --set network click_script="open 'x-apple.systempreferences:com.apple.wifi-settings-extension'"
+
+          # TAILSCALE
+          sketchybar -m --add item vpn right \
+            --set vpn icon=󰒃 \
+            --set vpn icon.padding_left=8 \
+            --set vpn icon.padding_right=6 \
+            --set vpn label.drawing=off \
+            --set vpn background.color=0xff57627A \
+            --set vpn background.height=21 \
+            --set vpn background.padding_right=7 \
+            --set vpn update_freq=30 \
+            --set vpn script="${vpn-sh}/bin/vpn.sh" \
+            --set vpn click_script="open -a Tailscale"
+
+          # VOLUME (click mutes)
+          sketchybar -m --add item volume right \
+            --set volume icon=󰕾 \
+            --set volume icon.padding_left=8 \
+            --set volume icon.padding_right=6 \
+            --set volume label.padding_right=8 \
+            --set volume label.color=0xffeceff4 \
+            --set volume background.color=0xff57627A \
+            --set volume background.height=21 \
+            --set volume background.padding_right=7 \
+            --set volume update_freq=5 \
+            --set volume script="${volume-sh}/bin/volume.sh" \
+            --set volume click_script="${volume-click-sh}/bin/volume-click.sh"
+
+          # BLUETOOTH (connected device count)
+          sketchybar -m --add item bluetooth right \
+            --set bluetooth icon=󰂯 \
+            --set bluetooth icon.padding_left=8 \
+            --set bluetooth icon.padding_right=6 \
+            --set bluetooth label.padding_right=8 \
+            --set bluetooth label.color=0xffeceff4 \
+            --set bluetooth background.color=0xff57627A \
+            --set bluetooth background.height=21 \
+            --set bluetooth background.padding_right=7 \
+            --set bluetooth update_freq=60 \
+            --set bluetooth script="${bluetooth-sh}/bin/bluetooth.sh" \
+            --set bluetooth click_script="open 'x-apple.systempreferences:com.apple.Bluetooth'"
+
+          # INPUT LANGUAGE
+          sketchybar -m --add item input_lang right \
+            --set input_lang icon=󰗊 \
+            --set input_lang icon.padding_left=8 \
+            --set input_lang icon.padding_right=6 \
+            --set input_lang label.padding_right=8 \
+            --set input_lang label.color=0xffeceff4 \
+            --set input_lang background.color=0xff57627A \
+            --set input_lang background.height=21 \
+            --set input_lang background.padding_right=7 \
+            --set input_lang update_freq=5 \
+            --set input_lang script="${input-lang-sh}/bin/input-lang.sh"
+
+          # REGION SCREENSHOT TO CLIPBOARD
+          sketchybar -m --add item screenshot right \
+            --set screenshot icon=󰹑 \
+            --set screenshot icon.padding_left=8 \
+            --set screenshot icon.padding_right=6 \
+            --set screenshot label.drawing=off \
+            --set screenshot background.color=0xff57627A \
+            --set screenshot background.height=21 \
+            --set screenshot background.padding_right=7 \
+            --set screenshot click_script="${screenshot-sh}/bin/screenshot.sh"
+
+          # COLOR PICKER (Digital Color Meter)
+          sketchybar -m --add item color_picker right \
+            --set color_picker icon=󰈊 \
+            --set color_picker icon.padding_left=8 \
+            --set color_picker icon.padding_right=6 \
+            --set color_picker label.drawing=off \
+            --set color_picker background.color=0xff57627A \
+            --set color_picker background.height=21 \
+            --set color_picker background.padding_right=7 \
+            --set color_picker click_script="${color-picker-sh}/bin/color-picker.sh"
 
           # RAM USAGE
           sketchybar -m --add item topmem right \
