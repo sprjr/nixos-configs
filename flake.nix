@@ -4,7 +4,7 @@
   inputs = {
     # Nix stuff
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
     flake-utils.url = "github:numtide/flake-utils";
     # Other
     heywoodlh-configs.url = "github:heywoodlh/nixos-configs/699bb88";
@@ -276,6 +276,7 @@
               #./nixos/modules/homelab/attic.nix
               #./nixos/modules/system/attic-cache.nix
               #./nixos/modules/homelab/nextcloud.nix
+              #./nixos/modules/homelab/storage/garage-systemd-service.nix
               #./nixos/modules/homelab/certbot-mumble.nix
               ./nixos/modules/homelab/mosquitto.nix
               ./nixos/modules/homelab/jellyfin.nix
@@ -304,8 +305,6 @@
               ./nixos/modules/system/unit-failure-notify.nix
               ./nixos/modules/virtualisation/multiarch.nix
               ./nixos/modules/virtualisation/vm/haos-vm.nix
-              ./nixos/modules/virtualisation/k3s.nix
-              ./nixos/modules/system/ansible-host.nix
               ./nixos/modules/user/patrick.nix
             ];
           };
@@ -416,11 +415,8 @@
               ./nixos/modules/homelab/hermes-backup.nix
               ./nixos/modules/homelab/hermes-fileshare.nix
               ./nixos/modules/homelab/frigate-analyzer
-              ./nixos/modules/homelab/blender-mcp.nix
               ./nixos/modules/homelab/ha-events.nix
-              ./nixos/modules/homelab/storage/garage.nix
-              ./nixos/modules/virtualisation/k3s.nix
-              ./nixos/modules/system/ansible-host.nix
+              ./nixos/modules/homelab/vaultwarden.nix
               (
                 { lib, ... }:
                 lib.mkIf (builtins.pathExists ./nixos/hosts/badgey/facter.json) {

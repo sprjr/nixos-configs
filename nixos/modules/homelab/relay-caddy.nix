@@ -8,6 +8,7 @@ let
   wopr = "wopr";
   macnnix = "macnnix";
   stargazer = "stargazer";
+  badgey = "badgey";
 
   authentik = ''
     reverse_proxy /outpost.goauthentik.io/* http://${shikisha}:9000
@@ -114,6 +115,9 @@ in
       "snipeit.rawliyosh.com" = proxyAuthPort macnnix 11234;
       "tools.rawliyosh.com" = proxyAuthRoute "${macnnix}:40001";
       "pdf.rawlinson.xyz" = proxyAuthRoute "${macnnix}:38080";
+
+      # badgey
+      "vault.rawliyosh.com" = proxy "${badgey}:8222";
 
       # local
       "ld.rawliyosh.com" = proxy "localhost:9091";

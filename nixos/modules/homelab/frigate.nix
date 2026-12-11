@@ -67,7 +67,7 @@ in
         };
 
         ffmpeg = {
-          hwaccel_args = "";
+          hwaccel_args = "preset-vaapi";
         };
 
         detectors = {
