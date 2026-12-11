@@ -29,6 +29,10 @@ in
 
   services.android-adb = {
     enable = true;
+    wifi = {
+      address = "raven";
+      waitSeconds = 120;
+    };
     settings = {
       global.window_animation_scale = "0.5";
       global.transition_animation_scale = "0.5";
