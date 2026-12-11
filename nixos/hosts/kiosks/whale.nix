@@ -112,6 +112,9 @@ in {
     vimPlugins.nvchad
     wget
     zsh
+
+    # Calls
+    zoom-us
   ];
 
   # Enable the OpenSSH daemon.
