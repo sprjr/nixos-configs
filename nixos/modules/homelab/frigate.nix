@@ -6,13 +6,20 @@
 }:
 
 let
-  g4Cameras = [
-    "g4-0"
-    "g4-1"
-  ];
+  # go2rtc stream -> sops secret key
+  cameraStreams = {
+    g4_0 = "g4-0";
+    g4_1 = "g4-1";
+    yi_0 = "front-door-rtsp";
+    yi_1 = "garage-rtsp";
+  };
 
-  streamName = name: lib.replaceStrings [ "-" ] [ "_" ] name;
-  envName = name: "FRIGATE_${lib.toUpper (streamName name)}_RTSP";
+  streamNames = lib.attrNames cameraStreams;
+  secretKeys = lib.attrValues cameraStreams;
+  envName = name: "FRIGATE_${lib.toUpper name}_RTSP";
+  envLines = lib.concatMapStrings (name: ''
+    ${envName name}=${config.sops.placeholder."frigate/${cameraStreams.${name}}"}
+  '') streamNames;
 in
 {
   options.homelab.frigate.enable = lib.mkOption {
@@ -26,29 +33,25 @@ in
       sops.secrets."frigate/mqtt-password" = { };
     }
     (lib.mkIf config.homelab.frigate.enable {
-      sops.secrets = lib.genAttrs (map (name: "frigate/${name}") g4Cameras) (_: { });
+      sops.secrets = lib.genAttrs (map (key: "frigate/${key}") secretKeys) (_: { });
 
     sops.templates."frigate-env" = {
       owner = "frigate";
       mode = "0400";
       content = ''
         FRIGATE_MQTT_PASSWORD=${config.sops.placeholder."frigate/mqtt-password"}
-      '' + lib.concatMapStrings (name: ''
-        ${envName name}=${config.sops.placeholder."frigate/${name}"}
-      '') g4Cameras;
+      '' + envLines;
     };
 
     # go2rtc runs as its own unit and expands ${VAR} env refs from the template below.
     sops.templates."go2rtc-env" = {
       mode = "0400";
-      content = lib.concatMapStrings (name: ''
-        ${envName name}=${config.sops.placeholder."frigate/${name}"}
-      '') g4Cameras;
+      content = envLines;
     };
 
     services.go2rtc = {
       enable = true;
-      settings.streams = lib.genAttrs (map streamName g4Cameras) (name: "\${" + envName name + "}");
+      settings.streams = lib.genAttrs streamNames (name: "\${" + envName name + "}");
     };
 
     services.frigate = {
@@ -121,6 +124,32 @@ in
             enabled = true;
             ffmpeg.inputs = [{
               path = "rtsp://127.0.0.1:8554/g4_1";
+              roles = [ "detect" "record" ];
+            }];
+            detect = {
+              enabled = true;
+              width = 1280;
+              height = 720;
+            };
+            record.enabled = true;
+          };
+          yi_front_door = {
+            enabled = true;
+            ffmpeg.inputs = [{
+              path = "rtsp://127.0.0.1:8554/yi_0";
+              roles = [ "detect" "record" ];
+            }];
+            detect = {
+              enabled = true;
+              width = 1280;
+              height = 720;
+            };
+            record.enabled = true;
+          };
+          yi_garage = {
+            enabled = true;
+            ffmpeg.inputs = [{
+              path = "rtsp://127.0.0.1:8554/yi_1";
               roles = [ "detect" "record" ];
             }];
             detect = {
