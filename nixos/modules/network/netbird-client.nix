@@ -48,12 +48,26 @@ in
         iptables -w -I INPUT -i lo -s 100.92.0.0/16 -j ACCEPT
     '';
 
-    # tailscaled inserts its ts-input jump at INPUT position 1 after the firewall runs
-    systemd.services.tailscaled.postStart = lib.mkAfter ''
-      ${pkgs.iptables}/bin/iptables -w -D INPUT -i netbird0 -j ACCEPT 2>/dev/null || true
-      ${pkgs.iptables}/bin/iptables -w -I INPUT 1 -i netbird0 -j ACCEPT
-      ${pkgs.iptables}/bin/iptables -w -D INPUT -i lo -s 100.92.0.0/16 -j ACCEPT 2>/dev/null || true
-      ${pkgs.iptables}/bin/iptables -w -I INPUT 2 -i lo -s 100.92.0.0/16 -j ACCEPT
-    '';
+    # ts-input drops 100.64.0.0/10 ingress, so accept NetBird sources inside that chain where INPUT order cannot shadow them
+    systemd.services.netbird-ts-input = {
+      description = "Accept NetBird traffic in Tailscale's ts-input chain";
+      after = [ "tailscaled.service" "netbird-default.service" ];
+      partOf = [ "tailscaled.service" ];
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        for _ in $(seq 30); do
+          ${pkgs.iptables}/bin/iptables -w -C ts-input -s 100.64.0.0/10 ! -i tailscale0 -j DROP 2>/dev/null && break
+          sleep 1
+        done
+        ${pkgs.iptables}/bin/iptables -w -C ts-input -i netbird0 -j ACCEPT 2>/dev/null ||
+          ${pkgs.iptables}/bin/iptables -w -I ts-input 1 -i netbird0 -j ACCEPT 2>/dev/null || true
+        ${pkgs.iptables}/bin/iptables -w -C ts-input -i lo -s 100.92.0.0/16 -j ACCEPT 2>/dev/null ||
+          ${pkgs.iptables}/bin/iptables -w -I ts-input 1 -i lo -s 100.92.0.0/16 -j ACCEPT 2>/dev/null || true
+      '';
+    };
   };
 }
