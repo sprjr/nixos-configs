@@ -229,6 +229,7 @@ let
     binds = [
       { keys = "Super O"; desc = "office fan on for 5 minutes"; bind = [ (k "SUPER + O" (exec "ha-run-script script.turn_on_office_fan_for_5m")) ]; }
       { keys = "Super Shift C"; desc = "camera feeds (fuzzel)"; bind = [ (k "SUPER + SHIFT + C" (exec "ha-cameras")) ]; }
+      { keys = "Super U"; desc = "Hermes voice mode (text <-> speech)"; bind = [ (k "SUPER + U" (exec "hermes-voice-toggle")) ]; }
     ];
   };
 
