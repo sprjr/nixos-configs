@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.homelab.netbird-client;
@@ -40,12 +40,20 @@ in
     # Tailscale MagicDNS re-registers its search domain and outranks NetBird for short names
     services.tailscale.extraUpFlags = [ "--accept-dns=false" ];
 
-    # Tailscale's ts-input drops 100.64.0.0/10 sources arriving off netbird0, including loopback
+    # Tailscale's ts-input drops 100.64.0.0/10 sources arriving off tailscale0; NetBird lives in that range
     networking.firewall.extraCommands = ''
       iptables -w -C INPUT -i netbird0 -j ACCEPT 2>/dev/null ||
         iptables -w -I INPUT -i netbird0 -j ACCEPT
       iptables -w -C INPUT -i lo -s 100.92.0.0/16 -j ACCEPT 2>/dev/null ||
         iptables -w -I INPUT -i lo -s 100.92.0.0/16 -j ACCEPT
+    '';
+
+    # tailscaled inserts its ts-input jump at INPUT position 1 after the firewall runs
+    systemd.services.tailscaled.postStart = lib.mkAfter ''
+      ${pkgs.iptables}/bin/iptables -w -D INPUT -i netbird0 -j ACCEPT 2>/dev/null || true
+      ${pkgs.iptables}/bin/iptables -w -I INPUT 1 -i netbird0 -j ACCEPT
+      ${pkgs.iptables}/bin/iptables -w -D INPUT -i lo -s 100.92.0.0/16 -j ACCEPT 2>/dev/null || true
+      ${pkgs.iptables}/bin/iptables -w -I INPUT 2 -i lo -s 100.92.0.0/16 -j ACCEPT
     '';
   };
 }
