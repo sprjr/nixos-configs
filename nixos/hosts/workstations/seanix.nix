@@ -30,7 +30,7 @@ in
   services.android-adb = {
     enable = true;
     wifi = {
-      address = "192.168.1.72";
+      address = "raven";
       waitSeconds = 120;
     };
     settings = {
