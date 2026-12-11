@@ -202,6 +202,7 @@ in
 
   # Tailscale
   services.tailscale.enable = true;
+  homelab.netbird-client.setupKey = "netbird/setup-key-workstations";
   # to fix broken internet when using an exit node
   networking.firewall.checkReversePath = "loose";
 
