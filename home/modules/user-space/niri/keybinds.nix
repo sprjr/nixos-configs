@@ -65,6 +65,9 @@ let
       Wallpaper
         Super Shift W          rotate wallpaper now
 
+      Assistant
+        Super U                Hermes voice mode (text <-> speech)
+
       Media / hardware keys
         Volume, mute, brightness, and play/pause/next/prev keys are bound.
 
@@ -157,6 +160,9 @@ in
         allow-when-locked = true;
         action.spawn = [ "playerctl" "previous" ];
       };
-    } // workspaceBinds;
+    } // workspaceBinds // optionalAttrs cfg.homeAssistant.enable {
+      # Hermes voice mode toggle
+      "Mod+U".action.spawn = [ "hermes-voice-toggle" ];
+    };
   };
 }

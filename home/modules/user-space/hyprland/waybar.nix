@@ -49,6 +49,7 @@ let
   haModules = optionals ha.enable [
     "custom/ha-fan"
     "custom/ha-lamp"
+    "custom/hermes-voice"
   ];
 
   modulesLeft =
@@ -458,6 +459,13 @@ in
           return-type = "json";
           interval = 30;
           on-click = "ha-toggle switch.s40lite_0";
+        };
+
+        "custom/hermes-voice" = {
+          exec = "waybar-hermes-voice";
+          return-type = "json";
+          interval = 10;
+          on-click = "hermes-voice-toggle";
         };
 
         "custom/timer" = {
