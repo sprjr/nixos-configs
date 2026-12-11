@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
   port = 8095;
@@ -499,7 +504,7 @@ let
     <li><b>Home server</b> &mdash; runs Immich; the full library lives here.</li>
     <li><b>Borg (backup software)</b> &mdash; packs the library into archives and skips duplicates.</li>
     <li><b>Encryption</b> &mdash; runs on the home server, before anything is sent.</li>
-    <li><b>Encrypted, private cloud backup</b> &mdash; only scrambled data is stored there.</li>
+    <li><b>Encrypted, private cloud backup</b> &mdash; only encrypted data is stored there.</li>
     <li><b>Offsite home backup</b> &mdash; a second copy, kept at home.</li>
     </ol></section>
     <section><h2>Disk</h2><pre>{html.escape(disk)}</pre></section>
@@ -665,9 +670,15 @@ in
   # Pull read-only status from wopr's borgstatus forced command, render a static page
   systemd.services.borg-status-collect = {
     description = "Collect wopr borgmatic status (read-only)";
-    after = [ "network-online.target" "tailscaled.service" ];
+    after = [
+      "network-online.target"
+      "tailscaled.service"
+    ];
     wants = [ "network-online.target" ];
-    path = [ pkgs.openssh pkgs.coreutils ];
+    path = [
+      pkgs.openssh
+      pkgs.coreutils
+    ];
     script = ''
       key=${stateDir}/ssh/id_ed25519
       mkdir -p ${stateDir}/ssh ${wwwDir}
@@ -728,7 +739,10 @@ in
   systemd.services.borg-status-web = {
     description = "wopr backup status page (NetBird only)";
     wantedBy = [ "multi-user.target" ];
-    after = [ "netbird-default.service" "borg-status-collect.service" ];
+    after = [
+      "netbird-default.service"
+      "borg-status-collect.service"
+    ];
     wants = [ "netbird-default.service" ];
     unitConfig.StartLimitIntervalSec = 0;
     serviceConfig = {
@@ -739,7 +753,12 @@ in
       ProtectSystem = "strict";
       ProtectHome = true;
       PrivateTmp = true;
-      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_NETLINK" "AF_UNIX" ];
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_NETLINK"
+        "AF_UNIX"
+      ];
     };
   };
 
