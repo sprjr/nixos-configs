@@ -213,6 +213,7 @@ in
       vim
       wget
       zsh
+      zoom-us
     ];
 
   # Garbage collection
