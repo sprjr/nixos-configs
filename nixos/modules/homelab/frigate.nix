@@ -133,7 +133,7 @@ in
             };
             record.enabled = true;
           };
-          yi_front_door = {
+          yi_0 = {
             enabled = true;
             ffmpeg.inputs = [{
               path = "rtsp://127.0.0.1:8554/yi_0";
@@ -146,7 +146,7 @@ in
             };
             record.enabled = true;
           };
-          yi_garage = {
+          yi_1 = {
             enabled = true;
             ffmpeg.inputs = [{
               path = "rtsp://127.0.0.1:8554/yi_1";
