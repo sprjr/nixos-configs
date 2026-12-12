@@ -38,10 +38,14 @@ let
       camera_context = cfg.cameraContext;
       ha_url = cfg.notify.haMobile.url;
       ha_service = cfg.notify.haMobile.service;
+      raven_url = cfg.notify.raven.url;
+      raven_script = cfg.notify.raven.script;
+      raven_max_words = cfg.notify.raven.maxWords;
       notify = {
         ntfy = cfg.notify.ntfy.enable;
         telegram = cfg.notify.telegram.enable;
         ha_mobile = cfg.notify.haMobile.enable;
+        raven = cfg.notify.raven.enable;
       };
     }
   );
@@ -56,7 +60,7 @@ let
     "telegram-token:${secrets."hermes-agent/telegram-bot-token".path}"
     "telegram-users:${secrets."hermes-agent/telegram-allowed-users".path}"
   ]
-  ++ lib.optional cfg.notify.haMobile.enable "ha-token:${secrets.ha_token.path}"
+  ++ lib.optional (cfg.notify.haMobile.enable || cfg.notify.raven.enable) "ha-token:${secrets.ha_token.path}"
   ++ lib.optional cfg.remoteControl.enable "control-token:${secrets."frigate/control-token".path}"
   ++ rulesCredential;
 
@@ -194,6 +198,25 @@ in
           description = "notify service name.";
         };
       };
+
+      raven = {
+        enable = lib.mkEnableOption "spoken notifications on the Pixel 6 via Home Assistant";
+        url = lib.mkOption {
+          type = lib.types.str;
+          default = "http://shikisha:8123";
+          description = "Home Assistant base URL for the speak service.";
+        };
+        script = lib.mkOption {
+          type = lib.types.str;
+          default = "pixel6_say";
+          description = "Home Assistant script entity id (without the script. prefix).";
+        };
+        maxWords = lib.mkOption {
+          type = lib.types.int;
+          default = 60;
+          description = "Word cap for the spoken line.";
+        };
+      };
     };
   };
 
@@ -205,7 +228,7 @@ in
         "hermes-agent/telegram-bot-token" = { };
         "hermes-agent/telegram-allowed-users" = { };
       })
-      (lib.mkIf cfg.notify.haMobile.enable { ha_token = { }; })
+      (lib.mkIf (cfg.notify.haMobile.enable || cfg.notify.raven.enable) { ha_token = { }; })
       (lib.mkIf cfg.remoteControl.enable {
         "frigate/control-token".restartUnits = [ "frigate-analyzer.service" ];
       })

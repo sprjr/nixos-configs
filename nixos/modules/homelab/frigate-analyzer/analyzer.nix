@@ -288,7 +288,7 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
             }
             self.vehicles, self.rules = load_rules(credential("rules"))
             log.info("loaded %d rules, %d vehicles", len(self.rules), len(self.vehicles))
-            for channel, key in (("ntfy", "ntfy"), ("telegram", "telegram_token"), ("ha_mobile", "ha_token")):
+            for channel, key in (("ntfy", "ntfy"), ("telegram", "telegram_token"), ("ha_mobile", "ha_token"), ("raven", "ha_token")):
                 if cfg["notify"][channel] and not self.secrets[key]:
                     log.error("notify channel %s enabled but its credential is missing", channel)
 
@@ -629,6 +629,7 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
                 "ntfy": lambda: self.send_ntfy(title, body, image, severity),
                 "telegram": lambda: self.send_telegram(title, body, image),
                 "ha_mobile": lambda: self.send_ha(title, body, detection_id),
+                "raven": lambda: self.send_raven(title, body),
             }
             for channel, send in senders.items():
                 if not self.cfg["notify"][channel]:
@@ -683,6 +684,17 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
             http(
                 f"{self.cfg['ha_url']}/api/services/notify/{self.cfg['ha_service']}",
                 json.dumps(payload).encode(),
+                {"Authorization": f"Bearer {self.secrets['ha_token']}", "Content-Type": "application/json"},
+                timeout=20,
+            )
+
+        def send_raven(self, title, body):
+            first = body.split("\n", 1)[0]
+            line = re.sub(r"[*_#`>\[\]|]", " ", f"{title}. {first}")
+            spoken = " ".join(line.split()[: self.cfg["raven_max_words"]])
+            http(
+                f"{self.cfg['raven_url']}/api/services/script/{self.cfg['raven_script']}",
+                json.dumps({"text": spoken}).encode(),
                 {"Authorization": f"Bearer {self.secrets['ha_token']}", "Content-Type": "application/json"},
                 timeout=20,
             )
