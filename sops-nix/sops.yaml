@@ -171,3 +171,5 @@ sops:
     mac: ENC[AES256_GCM,data:VLMBBPQV4z+zgYmDW2zQF1T8rufuKZ0Y7OKKhTYmMJmUSaXXIKz4qGRl0l5vh+1y65FS20V95UZYYx4dXpZGN6y8uuTJsfwu9luHBUd/wm5WZkNRKNYa6yXgBf1//oRRsvCvfnePWvdznSERJwn9Hd+fFxNz88UVo0HvD/lHXTo=,iv:dp5vQq1tb2Hxd1D2YfzBErSfFGLx3/VifyZax3HAR7U=,tag:JX37HA4r6363CqZCvvMi+A==,type:str]
     unencrypted_suffix: _unencrypted
     version: 3.13.3
+memos:
+    oidc-client-secret: 7AjYV1A8gkIWci6HAmseNPbyMme79HajMcOfD4AXCQOJqDBlj5W4nbMzcqTaF4hjGoS0z3K5lmInF1n0CAq9GHJ4qihtEWMV86likL5KkmaL3u8tbe8jRNSZrIZKD1c6
