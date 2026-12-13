@@ -156,6 +156,8 @@ glap:
     env-file: ENC[AES256_GCM,data:WxcQUDlTj6Vbs06nFqTU2tPFx0GSqPSNIqPAxkXY0+4vDAJQS2cHbe/snnLdVbB8Ua1uG+iGekrtgJHzen056NyyaeZwnV/E0778,iv:Qq3szeRQISAPq3cESTR+xDzoocVBPGdzC+dxNj749lk=,tag:Tf8z2HIUujNnVUzktTzp4w==,type:str]
 netbird:
     ramen-bot-setup-key-0: ENC[AES256_GCM,data:xzRXRC3dou1LVe4gT28JxZ2dg8+l/hYXhfPJJmyBzSm6bYYo,iv:fDTImg4NZZdRnmETc9ofXw11Tm401Dd6dTLnSaPvMqM=,tag:WtlYi/fjDoiHQYekurw4bQ==,type:str]
+memos:
+    oidc-client-secret: ENC[AES256_GCM,data:oVO1lvpog+T0iUIIAPV3PfdoDULE/qwESHj9KAYehUU8B8hrl+y/RHF/s8pL2ffIDPoFZubXyf4Gw8RyhTMSEQVk6xPeghM34+rprsatAVs7E/t0ArdfNuxajxXEaVEeVGhyJg+UoiIWUwJrOzc+iGumIejT5+O+YCng7ER5hkA=,iv:OzZsesVZdwuCJH5HqDJP14rs2Og+uYiqK62O+MOpPtE=,tag:BWnSkOBZOYTgw4VvXJkwkQ==,type:str]
 sops:
     age:
         - enc: |
@@ -167,8 +169,7 @@ sops:
             fIfVvdGyekq0x1CAjsk0GETHwhhZnSE14WCpDdnEZV1QntkU6xrLxw==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1rnmr3ua5cvmyjxa0uf5htvc572338erplr52h54edgy67m9cx9dqcgedfw
-    lastmodified: "2026-12-12T06:42:58Z"
-    mac: ENC[AES256_GCM,data:VLMBBPQV4z+zgYmDW2zQF1T8rufuKZ0Y7OKKhTYmMJmUSaXXIKz4qGRl0l5vh+1y65FS20V95UZYYx4dXpZGN6y8uuTJsfwu9luHBUd/wm5WZkNRKNYa6yXgBf1//oRRsvCvfnePWvdznSERJwn9Hd+fFxNz88UVo0HvD/lHXTo=,iv:dp5vQq1tb2Hxd1D2YfzBErSfFGLx3/VifyZax3HAR7U=,tag:JX37HA4r6363CqZCvvMi+A==,type:str]
+    lastmodified: "2026-12-13T20:58:08Z"
+    mac: ENC[AES256_GCM,data:grRTM75+TOXhuHVYNsRSr2s4kD9TQfi7AS3ZfUYdAM9RJnpHzpGBUNkJcPeFOi0jK2P6Cq/L7m2DPa0H2nHnirWRdyg5yD9FNy685wIaAXAgxG+XIGKJBd4gCHQ4OzF6gaHrZ2LvIQ4xdzsDhZnIQ8a+tkH0miq6Lod29CRmkio=,iv:LFNABSDBduTmIkVVR/uEcaGVcgp7SI1h34Hcm9J2AQg=,tag:I+G/AlEqyF1XcTP8i/Gqow==,type:str]
     unencrypted_suffix: _unencrypted
     version: 3.13.3
-
