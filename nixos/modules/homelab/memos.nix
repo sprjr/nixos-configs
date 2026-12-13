@@ -7,6 +7,7 @@
 
 let
   cfg = config.homelab.memos;
+  clientSecret = config.sops.secrets."memos/oidc-client-secret".path;
 in
 {
   options.homelab.memos = {
@@ -42,6 +43,35 @@ in
     systemd.services.memos.serviceConfig = {
       Restart = "always";
       RestartSec = lib.mkForce 5;
+    };
+
+    sops.secrets."memos/oidc-client-secret" = {
+      owner = config.services.memos.user;
+      mode = "0400";
+    };
+
+    environment.etc."memos/config/identity-providers.json".text = builtins.toJSON {
+      identityProviders = [
+        {
+          name = "identity-providers/authentik";
+          type = "OAUTH2";
+          title = "Authentik";
+          config.oauth2Config = {
+            clientId = "memos";
+            clientSecret = "\${file:${clientSecret}}";
+            authUrl = "https://auth.rawliyosh.com/application/o/authorize/";
+            tokenUrl = "https://auth.rawliyosh.com/application/o/token/";
+            userInfoUrl = "https://auth.rawliyosh.com/application/o/userinfo/";
+            scopes = [ "openid" "profile" "email" ];
+            fieldMapping = {
+              identifier = "sub";
+              displayName = "name";
+              email = "email";
+              avatarUrl = "picture";
+            };
+          };
+        }
+      ];
     };
 
     networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" ] (iface: {
