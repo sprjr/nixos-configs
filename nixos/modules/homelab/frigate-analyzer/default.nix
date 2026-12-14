@@ -251,6 +251,14 @@ in
     };
     users.groups.frigate-analyzer = { };
 
+    assertions = [
+      {
+        assertion =
+          builtins.match "^http://(127\\.0\\.0\\.1|localhost|::1)(:[0-9]+)?/?$" cfg.ollamaUrl != null;
+        message = "frigate-analyzer: ollamaUrl must be loopback — camera frames may only reach the local model.";
+      }
+    ];
+
     environment.systemPackages = [
       pkgs.sqlite
       analyzer
