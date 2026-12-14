@@ -152,6 +152,10 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
         return a[i + 1:] == b[i + 1:] or a[i:] == b[i + 1:] or a[i + 1:] == b[i:]
 
 
+    def loopback_url(url):
+        return (urllib.parse.urlsplit(url).hostname or "") in ("127.0.0.1", "::1", "localhost")
+
+
     def load_rules(text):
         doc = yaml.safe_load(text or "{}") or {}
         rules = []
@@ -308,6 +312,9 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
         # Inference
 
         def analyze(self, camera, prompt, images, schema):
+            if not loopback_url(self.cfg["ollama_url"]):
+                log.error("refusing to send frames to non-local endpoint %s", self.cfg["ollama_url"])
+                return None, "non-local model endpoint refused", None
             body = json.dumps({
                 "model": self.cfg["model"],
                 "stream": False,
