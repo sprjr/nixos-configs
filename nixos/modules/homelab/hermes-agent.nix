@@ -54,7 +54,6 @@ let
     "session_search"
     "delegation"
     "cronjob"
-    "frigate"
     "blender"
   ];
   coderToolsets = mkToolsets [
@@ -122,8 +121,6 @@ let
 
   mcpServers = ''
     mcp_servers:
-      frigate:
-        url: http://127.0.0.1:8650/mcp
       blender:
         url: http://127.0.0.1:8651/mcp
         timeout: 600
