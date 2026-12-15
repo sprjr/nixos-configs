@@ -52,6 +52,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    environment.systemPackages = [ cfg.package ];
+
     systemd.services.t3code = {
       description = "T3 Code server";
       wantedBy = [ "multi-user.target" ];
