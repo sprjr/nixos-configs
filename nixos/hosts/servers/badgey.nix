@@ -70,6 +70,18 @@
     environmentVariables.HSA_OVERRIDE_GFX_VERSION = "10.1.0";
   };
 
+  services.t3code = {
+    enable = true;
+    settings.textGenerators.ollama = {
+      kind = "openaiCompatible";
+      label = "Ollama (local)";
+      baseUrl = "http://127.0.0.1:11434/v1";
+      # T3 requires a non-empty key; local Ollama ignores it.
+      apiKey = "ollama";
+      enabled = true;
+    };
+  };
+
   nix = {
     optimise.automatic = true;
     gc = {
