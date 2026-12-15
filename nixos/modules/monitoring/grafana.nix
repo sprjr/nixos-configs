@@ -1295,6 +1295,120 @@ in
                 }
               ];
             }
+            {
+              orgId = 1;
+              name = "backup";
+              folder = "Alerts";
+              interval = "5m";
+              rules = [
+                {
+                  uid = "authentik-backup-failed";
+                  title = "Authentik backup unit failed";
+                  condition = "C";
+                  data = [
+                    {
+                      refId = "A";
+                      relativeTimeRange = {
+                        from = 600;
+                        to = 0;
+                      };
+                      datasourceUid = "prometheus";
+                      model = {
+                        refId = "A";
+                        expr = ''node_systemd_unit_state{name="authentik-backup.service",state="failed"}'';
+                        instant = true;
+                      };
+                    }
+                    {
+                      refId = "B";
+                      datasourceUid = "__expr__";
+                      model = {
+                        refId = "B";
+                        type = "reduce";
+                        reducer = "last";
+                        expression = "A";
+                      };
+                    }
+                    {
+                      refId = "C";
+                      datasourceUid = "__expr__";
+                      model = {
+                        refId = "C";
+                        type = "threshold";
+                        expression = "B";
+                        conditions = [
+                          {
+                            type = "query";
+                            evaluator = {
+                              type = "gt";
+                              params = [ 0 ];
+                            };
+                          }
+                        ];
+                      };
+                    }
+                  ];
+                  for = "5m";
+                  noDataState = "OK";
+                  execErrState = "Error";
+                  labels.severity = "critical";
+                  annotations.summary = "authentik-backup.service failed or timed out on shikisha";
+                }
+                {
+                  uid = "authentik-backup-stale";
+                  title = "Authentik backup dumps are stale";
+                  condition = "C";
+                  data = [
+                    {
+                      refId = "A";
+                      relativeTimeRange = {
+                        from = 600;
+                        to = 0;
+                      };
+                      datasourceUid = "prometheus";
+                      model = {
+                        refId = "A";
+                        expr = ''time() - authentik_backup_last_dump_timestamp_seconds > 8 * 86400'';
+                        instant = true;
+                      };
+                    }
+                    {
+                      refId = "B";
+                      datasourceUid = "__expr__";
+                      model = {
+                        refId = "B";
+                        type = "reduce";
+                        reducer = "last";
+                        expression = "A";
+                      };
+                    }
+                    {
+                      refId = "C";
+                      datasourceUid = "__expr__";
+                      model = {
+                        refId = "C";
+                        type = "threshold";
+                        expression = "B";
+                        conditions = [
+                          {
+                            type = "query";
+                            evaluator = {
+                              type = "gt";
+                              params = [ 0 ];
+                            };
+                          }
+                        ];
+                      };
+                    }
+                  ];
+                  for = "1h";
+                  noDataState = "NoData";
+                  execErrState = "Error";
+                  labels.severity = "warning";
+                  annotations.summary = "no Authentik dump has completed in 8 days";
+                }
+              ];
+            }
           ];
         };
       };
