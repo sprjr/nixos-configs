@@ -406,6 +406,7 @@
               ./nixos/modules/monitoring/nix-state-exporter.nix
               ./nixos/modules/monitoring/syncthing-exporter.nix
               ./nixos/modules/homelab/ollama-server.nix
+              ./nixos/modules/homelab/t3code.nix
               ./nixos/modules/homelab/frigate.nix
               ./nixos/modules/homelab/frigate-notify.nix
               ./nixos/modules/virtualisation/podman.nix
