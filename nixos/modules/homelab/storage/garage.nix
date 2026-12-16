@@ -42,9 +42,6 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Garage 1.3.1 is EOL in nixpkgs; permitted for the learning cluster only.
-    nixpkgs.config.permittedInsecurePackages = [ "garage-${pkgs.garage.version}" ];
-
     sops.secrets = {
       garage_rpc_secret = {
         key = "garage/rpc_secret";
@@ -70,7 +67,7 @@ in
 
     services.garage = {
       enable = true;
-      package = pkgs.garage;
+      package = pkgs.garage_2;
       logLevel = "debug";
       settings = {
         metadata_dir = "/var/lib/garage/meta";
