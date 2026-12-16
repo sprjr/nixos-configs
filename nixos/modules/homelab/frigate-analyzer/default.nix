@@ -47,6 +47,9 @@ let
         ha_mobile = cfg.notify.haMobile.enable;
         raven = cfg.notify.raven.enable;
       };
+      security_mode_topic = cfg.security.modeTopic;
+      camera_classes = cfg.security.cameraClasses;
+      security_policy = cfg.security.policy;
     }
   );
 
@@ -216,6 +219,64 @@ in
           default = 60;
           description = "Word cap for the spoken line.";
         };
+      };
+    };
+
+    security = {
+      modeTopic = lib.mkOption {
+        type = lib.types.str;
+        default = "home/security/mode/state";
+        description = "Retained topic carrying the active alert mode.";
+      };
+
+      cameraClasses = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.enum [ "interior" "exterior" ]);
+        default = {
+          front_door = "exterior";
+          garage = "exterior";
+          yi_0 = "interior";
+          yi_1 = "interior";
+        };
+        description = "Camera to view class, drives which modes may alert.";
+      };
+
+      policy = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.attrsOf (lib.types.either lib.types.bool lib.types.str));
+        default = {
+          "Green Alert" = {
+            exterior_person = "medium";
+            exterior_car = "off";
+            interior_person = "off";
+            interior_car = "off";
+            raven = false;
+            escalate = true;
+          };
+          "Yellow Alert" = {
+            exterior_person = "all";
+            exterior_car = "all";
+            interior_person = "off";
+            interior_car = "off";
+            raven = true;
+            escalate = true;
+          };
+          "Red Alert" = {
+            exterior_person = "all";
+            exterior_car = "all";
+            interior_person = "all";
+            interior_car = "all";
+            raven = true;
+            escalate = true;
+          };
+          "Stand Down" = {
+            exterior_person = "off";
+            exterior_car = "off";
+            interior_person = "off";
+            interior_car = "off";
+            raven = false;
+            escalate = false;
+          };
+        };
+        description = "Alert mode to per-view per-object threshold, spoken alerts and severity lift.";
       };
     };
   };

@@ -42,7 +42,11 @@
           passwordFile = config.sops.secrets."mosquitto/frigate-password".path;
         };
         users.hermes = {
-          acl = [ "read frigate/#" ];
+          acl = [
+            "read frigate/#"
+            "readwrite home/security/#"
+            "readwrite homeassistant/#"
+          ];
           passwordFile = config.sops.secrets."mosquitto/hermes-password".path;
         };
         users.pixel6pro = {
