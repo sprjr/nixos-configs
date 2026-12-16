@@ -91,7 +91,7 @@ let
 
   # Per-profile model assignments
   triageModel = mkModelBlock {
-    model = "deepseek-v4.1-flash";
+    model = "deepseek-v4.1-flash:1214";
     api_key = true;
   };
   coderModel = mkModelBlock {
@@ -147,7 +147,7 @@ let
       failure_nudge_threshold: 3
       allow_agent_scheduling: true
       wrap_response: true
-      model: deepseek-v4.1-flash
+      model: deepseek-v4.1-flash:1214
       model_provider: custom
     platforms:
       telegram:
@@ -181,7 +181,7 @@ let
     ${coderModel}
     ${coderToolsets}
     delegation:
-      model: deepseek-v4.1-flash
+      model: deepseek-v4.1-flash:1214
     terminal:
       env: local
   '';
@@ -190,7 +190,7 @@ let
     ${coderProModel}
     ${coderToolsets}
     delegation:
-      model: deepseek-v4.1-flash
+      model: deepseek-v4.1-flash:1214
     terminal:
       env: local
   '';
@@ -199,7 +199,7 @@ let
     ${researcherModel}
     ${researcherToolsets}
     delegation:
-      model: deepseek-v4.1-flash
+      model: deepseek-v4.1-flash:1214
       max_iterations: 150
       max_concurrent_children: 6
   '';
