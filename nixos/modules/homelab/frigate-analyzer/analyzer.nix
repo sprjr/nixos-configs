@@ -36,7 +36,7 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
 
     WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
     PURPOSES = ["delivery", "resident", "visitor", "solicitor", "service_worker", "loitering", "unknown"]
-    SEVERITY_RANK = {"high": 3, "medium": 2, "low": 1}
+    SEVERITY_RANK = {"critical": 4, "high": 3, "medium": 2, "low": 1}
     NTFY_PRIORITY = {"high": 4, "medium": 3, "low": 2}
 
     CONDITIONS = {
@@ -282,6 +282,7 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
             self.jobs = queue.PriorityQueue()
             self.seq = itertools.count()
             self.cooldowns = {}
+            self.mode = "Yellow Alert"
             self.packages = {}
             self.secrets = {
                 "mqtt": credential("mqtt-password"),
@@ -595,6 +596,14 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
             self.cooldowns[key] = now
             return True
 
+        def security(self, camera):
+            view = self.cfg["camera_classes"].get(camera, "exterior")
+            policy = self.cfg["security_policy"].get(self.mode)
+            if policy is None:
+                log.warning("unknown security mode %r, using Yellow Alert", self.mode)
+                policy = self.cfg["security_policy"]["Yellow Alert"]
+            return policy, view
+
         def notify(self, event_id, facts, matched, summary, error, image, detection_id, notify_mode):
             if notify_mode == "none":
                 return
@@ -621,6 +630,20 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
             else:
                 return
 
+            policy, view = self.security(camera)
+            if notify_mode != "manual":
+                if policy.get("escalate") and facts["frigate_severity"] == "alert" and severity == "low":
+                    severity = "medium"
+                labels = facts["labels"]
+                kind = "person" if "person" in labels else (
+                    "car" if {"car", "truck", "bus", "motorcycle"} & set(labels) else None
+                )
+                threshold = policy.get(f"{view}_{kind or 'person'}", "all")
+                low = SEVERITY_RANK.get(severity, 1) < SEVERITY_RANK["medium"]
+                if threshold == "off" or (threshold == "medium" and low):
+                    log.info("suppressed %s %s in %s", camera, severity, self.mode)
+                    return
+
             lines = [summary or f"Detected: {', '.join(facts['labels']) or 'unknown'}"]
             if due:
                 lines.append("Rules: " + ", ".join(r["id"] for r in due))
@@ -640,6 +663,8 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
             }
             for channel, send in senders.items():
                 if not self.cfg["notify"][channel]:
+                    continue
+                if channel == "raven" and notify_mode != "manual" and not policy.get("raven", False):
                     continue
                 status, err = "ok", None
                 try:
@@ -713,14 +738,21 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
                 log.error("mqtt connect failed: %s", reason_code)
                 return
             client.subscribe("frigate/reviews", qos=1)
+            client.subscribe(self.cfg["security_mode_topic"], qos=1)
             MQTT_UP.set(1)
-            log.info("mqtt connected, subscribed to frigate/reviews")
+            log.info("mqtt connected, subscribed to frigate/reviews and %s", self.cfg["security_mode_topic"])
 
         def on_disconnect(self, client, userdata, flags, reason_code, properties):
             MQTT_UP.set(0)
             log.warning("mqtt disconnected: %s", reason_code)
 
         def on_message(self, client, userdata, msg):
+            if msg.topic == self.cfg["security_mode_topic"]:
+                mode = msg.payload.decode(errors="replace").strip()
+                if mode:
+                    self.mode = mode
+                    log.info("security mode -> %s", mode)
+                return
             try:
                 review = json.loads(msg.payload)
             except ValueError:

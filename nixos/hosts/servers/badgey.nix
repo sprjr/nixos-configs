@@ -17,7 +17,10 @@
     enable = true;
     # Needs frigate/control-token in sops-nix/sops.yaml
     remoteControl.enable = true;
+    notify.raven.enable = true;
   };
+
+  services.security-mode.enable = true;
 
   networking.hostName = "badgey";
 

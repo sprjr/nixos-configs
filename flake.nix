@@ -408,7 +408,7 @@
               ./nixos/modules/homelab/ollama-server.nix
               ./nixos/modules/homelab/t3code.nix
               ./nixos/modules/homelab/frigate.nix
-              ./nixos/modules/homelab/frigate-notify.nix
+              ./nixos/modules/homelab/security-mode.nix
               ./nixos/modules/virtualisation/podman.nix
               ./nixos/modules/homelab/hermes-agent.nix
               ./nixos/modules/homelab/hermes-router.nix
