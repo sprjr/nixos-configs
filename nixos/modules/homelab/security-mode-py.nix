@@ -10,6 +10,7 @@ pkgs.writers.writePython3Bin "security-mode" {
   import sys
   import time
   import urllib.request
+  from datetime import datetime
   from pathlib import Path
 
   import paho.mqtt.client as mqtt
@@ -17,6 +18,7 @@ pkgs.writers.writePython3Bin "security-mode" {
   STATE_TOPIC = "home/security/mode/state"
   SET_TOPIC = "home/security/mode/set"
   SOURCE_TOPIC = "home/security/mode/source"
+  AVAIL_TOPIC = "home/security/status"
   DISCOVERY = "homeassistant"
   DEVICE = {
       "identifiers": ["security_mode"],
@@ -91,8 +93,8 @@ pkgs.writers.writePython3Bin "security-mode" {
               "command_topic": SET_TOPIC,
               "state_topic": STATE_TOPIC,
               "options": self.modes,
-              "retain": True,
               "icon": "mdi:shield-alert",
+              "availability_topic": AVAIL_TOPIC,
               "device": DEVICE,
           }
           source = {
@@ -100,6 +102,7 @@ pkgs.writers.writePython3Bin "security-mode" {
               "object_id": "security_mode_source",
               "unique_id": "security_mode_source",
               "state_topic": SOURCE_TOPIC,
+              "availability_topic": AVAIL_TOPIC,
               "icon": "mdi:account-cog",
               "device": DEVICE,
           }
@@ -123,7 +126,6 @@ pkgs.writers.writePython3Bin "security-mode" {
               self.suggest(mode, reason)
 
       def suggest(self, mode, reason):
-          #  Suggestion only: the dashboard is authoritative, this is the receipt.
           try:
               self.ha(
                   "/api/services/persistent_notification/create",
@@ -137,8 +139,18 @@ pkgs.writers.writePython3Bin "security-mode" {
               log.warning("no notification: %s", error)
 
       def desired(self):
-          presence = self.state(self.cfg["presence_entity"])
-          if presence is None:
+          try:
+              tracker = self.ha("/api/states/" + self.cfg["presence_entity"])
+          except Exception as error:
+              log.warning("presence read failed: %s", error)
+              return None, self.mode
+          presence = tracker.get("state")
+          stamp = tracker.get("last_updated")
+          if not presence or not stamp:
+              return None, self.mode
+          age = time.time() - datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+          if age > self.cfg["presence_max_age"]:
+              log.warning("presence %s stale by %.0fs, holding %s", presence, age, self.mode)
               return None, self.mode
           sun = self.state("sun.sun")
           away = presence not in (None, "home")
@@ -151,6 +163,7 @@ pkgs.writers.writePython3Bin "security-mode" {
       def connect(self):
           client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="security-mode")
           client.username_pw_set(self.cfg["mqtt_user"], self.mqtt_password)
+          client.will_set(AVAIL_TOPIC, "offline", qos=1, retain=True)
           client.on_connect = self.on_connect
           client.on_message = self.on_message
           client.reconnect_delay_set(5, 60)
@@ -159,24 +172,28 @@ pkgs.writers.writePython3Bin "security-mode" {
           client.loop_start()
 
       def on_connect(self, client, userdata, flags, reason_code, properties):
-          log.info("mqtt connected: %s", reason_code)
-          client.subscribe(SET_TOPIC, qos=1)
-          self.announce()
-          self.publish(self.mode)
-          self.publish("Override" if self.override else "Auto", topic=SOURCE_TOPIC)
+          try:
+              log.info("mqtt connected: %s", reason_code)
+              client.subscribe(SET_TOPIC, qos=1)
+              self.announce()
+              self.publish(self.mode)
+              self.publish("Override" if self.override else "Auto", topic=SOURCE_TOPIC)
+              self.publish("online", topic=AVAIL_TOPIC)
+          except Exception as error:
+              log.exception("connect handler failed: %s", error)
 
       def on_message(self, client, userdata, message):
           try:
               payload = message.payload.decode().strip()
-          except UnicodeDecodeError:
-              return
-          if payload not in self.modes:
-              log.warning("ignored mode %r", payload)
-              return
-          if payload == self.mode and self.override:
-              return
-          self.override = True
-          self.apply(payload, "manual", "Set by hand.")
+              if payload not in self.modes:
+                  log.warning("ignored mode %r", payload)
+                  return
+              if payload == self.mode and self.override:
+                  return
+              self.override = True
+              self.apply(payload, "manual", "Set by hand.")
+          except Exception as error:
+              log.exception("command failed: %s", error)
 
       def run(self):
           self.connect()
@@ -187,7 +204,7 @@ pkgs.writers.writePython3Bin "security-mode" {
                   log.warning("presence poll failed: %s", error)
                   time.sleep(self.cfg["poll_seconds"])
                   continue
-              if presence != self.presence:
+              if presence is not None and presence != self.presence:
                   was = self.presence
                   self.presence = presence
                   self.override = False

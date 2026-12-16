@@ -8,7 +8,6 @@
 let
   cfg = config.services.security-mode;
   stateDir = "/var/lib/security-mode";
-  secrets = config.sops.secrets;
 
   daemon = import ./security-mode-py.nix { inherit pkgs; };
 
@@ -21,6 +20,7 @@ let
       presence_entity = cfg.presenceEntity;
       state_dir = stateDir;
       poll_seconds = cfg.pollSeconds;
+      presence_max_age = cfg.presenceMaxAge;
       modes = cfg.modes;
       auto = {
         away = cfg.awayMode;
@@ -34,6 +34,7 @@ let
     User = "security-mode";
     Group = "security-mode";
     WorkingDirectory = stateDir;
+    StateDirectory = "security-mode";
     NoNewPrivileges = true;
     PrivateTmp = true;
     ProtectHome = true;
@@ -79,6 +80,12 @@ in
       type = lib.types.int;
       default = 30;
       description = "Presence poll interval.";
+    };
+
+    presenceMaxAge = lib.mkOption {
+      type = lib.types.int;
+      default = 7200;
+      description = "Seconds a tracker reading stays trusted; older readings never change the mode.";
     };
 
     modes = lib.mkOption {
@@ -137,10 +144,9 @@ in
       restartTriggers = [ configFile ];
       serviceConfig = hardening // {
         ExecStart = "${daemon}/bin/security-mode --config ${configFile}";
-        StateDirectory = "security-mode";
         LoadCredential = [
-          "mqtt-password:${secrets."mosquitto/hermes-password".path}"
-          "ha-token:${secrets.ha_token.path}"
+          "mqtt-password:${config.sops.secrets."mosquitto/hermes-password".path}"
+          "ha-token:${config.sops.secrets.ha_token.path}"
         ];
         Restart = "always";
         RestartSec = 15;

@@ -638,7 +638,7 @@ pkgs.writers.writePython3Bin "frigate-analyzer"
                 kind = "person" if "person" in labels else (
                     "car" if {"car", "truck", "bus", "motorcycle"} & set(labels) else None
                 )
-                threshold = policy.get(f"{view}_{kind or 'person'}", "all")
+                threshold = policy.get(f"{view}_{kind or 'other'}", "off")
                 low = SEVERITY_RANK.get(severity, 1) < SEVERITY_RANK["medium"]
                 if threshold == "off" or (threshold == "medium" and low):
                     log.info("suppressed %s %s in %s", camera, severity, self.mode)
