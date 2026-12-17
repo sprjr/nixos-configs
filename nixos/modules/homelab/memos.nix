@@ -74,6 +74,15 @@ in
       ];
     };
 
+    environment.etc."memos/config/instance-settings.json".text = builtins.toJSON {
+      instanceSettings = [
+        {
+          name = "instance/settings/ACCESS";
+          accessSetting.accessMode = "INSTANCE_ACCESS_MODE_PRIVATE";
+        }
+      ];
+    };
+
     networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" ] (iface: {
       allowedTCPPorts = [ cfg.port ];
     });
