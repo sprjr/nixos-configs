@@ -175,6 +175,8 @@ let
       phrase: hey hermes
       sensitivity: 0.6
       confirmation_frames: 3
+    stt:
+      provider: local
     tts:
       provider: piper
       piper:
