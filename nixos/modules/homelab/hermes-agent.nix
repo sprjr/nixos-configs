@@ -142,6 +142,13 @@ let
     memory:
       memory_enabled: true
       user_profile_enabled: true
+      provider: memos
+      memos:
+        base_url: http://shikisha:5230
+        token_env: MEMOS_TOKEN
+        visibility: PRIVATE
+        mirror_memory: true
+        store_turns: false
     cron:
       preflight: true
       failure_nudge_threshold: 3
@@ -527,6 +534,7 @@ in
   sops.secrets."hermes-agent/windows-mcp-token" = { };
   sops.secrets."hermes-agent/rss-api-key" = { };
   sops.secrets."hermes-agent/ld-api-key" = { };
+  sops.secrets."hermes-agent/memos-ramen-token" = { };
   sops.secrets.ha_token = { };
   sops.secrets.ha_token_wopr = { };
   sops.secrets."radicale/password" = { };
@@ -589,6 +597,7 @@ in
       WINDOWS_MCP_TOKEN=${config.sops.placeholder."hermes-agent/windows-mcp-token"}
       RSS_API_KEY=${config.sops.placeholder."hermes-agent/rss-api-key"}
       LD_API_KEY=${config.sops.placeholder."hermes-agent/ld-api-key"}
+      MEMOS_TOKEN=${config.sops.placeholder."hermes-agent/memos-ramen-token"}
       CALDAV_PASSWORD=${config.sops.placeholder."radicale/password"}
       LUBELOGGER_API_KEY=${config.sops.placeholder."lubelogger/api-key"}
       DAWARICH_API_KEY=${config.sops.placeholder."dawarich/api-key"}
