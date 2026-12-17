@@ -3,6 +3,7 @@
 {
   services.comin = {
     enable = true;
+    buildTimeout = 7200;
     hostname = config.networking.hostName;
     remotes = [{
       name = "origin";
