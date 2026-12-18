@@ -550,6 +550,7 @@ in
   sops.secrets."hermes-agent/telegram-allowed-users" = { };
   sops.secrets."hermes-agent/dashboard-username" = { };
   sops.secrets."hermes-agent/dashboard-password" = { };
+  sops.secrets."hermes-agent/dashboard-auth-secret" = { };
   sops.secrets."hermes-agent/api-server-key" = { };
   sops.secrets."hermes-agent/cloud-api-key" = { };
   sops.secrets."hermes-agent/forgejo-pat" = { };
@@ -609,6 +610,7 @@ in
     content = ''
       HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${config.sops.placeholder."hermes-agent/dashboard-username"}
       HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${config.sops.placeholder."hermes-agent/dashboard-password"}
+      HERMES_DASHBOARD_BASIC_AUTH_SECRET=${config.sops.placeholder."hermes-agent/dashboard-auth-secret"}
       API_SERVER_KEY=${config.sops.placeholder."hermes-agent/api-server-key"}
       TELEGRAM_BOT_TOKEN=${config.sops.placeholder."hermes-agent/telegram-native-bot-token"}
       TELEGRAM_ALLOWED_USERS=${config.sops.placeholder."hermes-agent/telegram-allowed-users"}

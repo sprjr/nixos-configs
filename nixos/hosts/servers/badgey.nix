@@ -93,15 +93,47 @@
 
   services.caddy = {
     enable = true;
-    virtualHosts."hermes.rawliyosh.com".extraConfig = ''
-      tls /var/lib/acme/hermes.rawliyosh.com/fullchain.pem /var/lib/acme/hermes.rawliyosh.com/key.pem
-      reverse_proxy 127.0.0.1:9119
-    '';
+    globalConfig = "default_bind 100.92.2.143";
+    virtualHosts."hermes.rawliyosh.com" = {
+      listenAddresses = [ "100.92.2.143" ];
+      useACMEHost = "hermes.rawliyosh.com";
+      logFormat = ''
+        output file /var/log/caddy/hermes.log
+        format json
+      '';
+      extraConfig = ''
+        @mesh remote_ip 100.64.0.0/10
+        handle @mesh {
+          reverse_proxy 127.0.0.1:9119
+        }
+        respond 403
+      '';
+    };
   };
 
   systemd.services.caddy = {
-    after = [ "acme-order-renew-hermes.rawliyosh.com.service" ];
-    wants = [ "acme-order-renew-hermes.rawliyosh.com.service" ];
+    after = [ "netbird-default.service" ];
+    wants = [ "netbird-default.service" ];
+  };
+
+  services.fail2ban = {
+    enable = true;
+    jails.caddy-hermes-401 = {
+      filter = {
+        Definition = {
+          failregex = ''^\{.*? "(client_ip|remote_ip)"\s*:\s*"<HOST>" .*? "status"\s*:\s*401[,}].*$'';
+          datepattern = ''"ts"\s*:\s*{EPOCH}'';
+        };
+      };
+      settings = {
+        logpath = "/var/log/caddy/hermes.log";
+        backend = "auto";
+        port = "443";
+        maxretry = 5;
+        findtime = "10m";
+        bantime = "1h";
+      };
+    };
   };
 
   security.acme = {
