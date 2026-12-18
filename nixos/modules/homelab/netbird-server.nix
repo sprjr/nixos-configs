@@ -38,7 +38,7 @@ in
       };
 
       netbird-dashboard = {
-        image = "docker.io/netbirdio/dashboard:v2.26.0";
+        image = "docker.io/netbirdio/dashboard:v2.103.1";
         ports = [ "127.0.0.1:8080:80" ];
         environment = {
           NETBIRD_MGMT_API_ENDPOINT = "https://${domain}";
