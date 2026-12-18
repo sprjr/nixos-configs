@@ -126,10 +126,17 @@ let
         timeout: 600
   '';
 
+  pluginsBlock = ''
+    plugins:
+      enabled:
+        - hermes-mobile-app-connector
+  '';
+
   hermesConfigYaml = pkgs.writeText "hermes-config.yaml" ''
     ${triageModel}
     ${mcpServers}
     ${triageToolsets}
+    ${pluginsBlock}
     delegation:
       max_iterations: 60
       max_concurrent_children: 3
@@ -189,6 +196,7 @@ let
   coderConfigYaml = pkgs.writeText "hermes-coder-config.yaml" ''
     ${coderModel}
     ${coderToolsets}
+    ${pluginsBlock}
     delegation:
       model: deepseek-v4.1-flash:1214
     terminal:
@@ -198,6 +206,7 @@ let
   coderProConfigYaml = pkgs.writeText "hermes-coder-pro-config.yaml" ''
     ${coderProModel}
     ${coderToolsets}
+    ${pluginsBlock}
     delegation:
       model: deepseek-v4.1-flash:1214
     terminal:
@@ -207,6 +216,7 @@ let
   researcherConfigYaml = pkgs.writeText "hermes-researcher-config.yaml" ''
     ${researcherModel}
     ${researcherToolsets}
+    ${pluginsBlock}
     delegation:
       model: deepseek-v4.1-flash:1214
       max_iterations: 150
@@ -217,6 +227,7 @@ let
     ${homeModel}
     ${mcpServers}
     ${homeToolsets}
+    ${pluginsBlock}
     terminal:
       env: local
   '';
