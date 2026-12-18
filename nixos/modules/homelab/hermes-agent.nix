@@ -784,7 +784,6 @@ in
     environment = {
       HERMES_HOME = "/opt/data";
       HERMES_WRITE_SAFE_ROOT = "/opt/data";
-      HERMES_DASHBOARD = "1";
       HERMES_TIMEZONE = "America/Denver";
       TZ = "America/Denver";
       HERMES_REDACT_SECRETS = "true";
