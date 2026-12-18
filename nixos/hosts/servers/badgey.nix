@@ -8,7 +8,8 @@
 {
   imports = [ ../../modules/system/sops.nix ];
 
-  sops.secrets.cloudflare-api-token = {
+  sops.secrets."cloudflare/acme-env" = {
+    sopsFile = ../../../sops-nix/relay.yaml;
     owner = "root";
     mode = "0400";
   };
@@ -145,7 +146,7 @@
     certs."hermes.rawliyosh.com" = {
       group = "caddy";
       dnsProvider = "cloudflare";
-      environmentFile = config.sops.secrets.cloudflare-api-token.path;
+      environmentFile = config.sops.secrets."cloudflare/acme-env".path;
     };
   };
 
