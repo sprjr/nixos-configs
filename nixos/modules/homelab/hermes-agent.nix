@@ -180,7 +180,7 @@ let
       enabled: true
       host: "127.0.0.1"
       port: 9119
-      public_url: "https://hermes.rawliyosh.com"
+      public_url: "https://hermes.mesh.rawliyosh.com"
     stt:
       provider: local
     voice:
