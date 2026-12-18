@@ -134,6 +134,7 @@ let
 
   pluginsBlock = ''
     plugins:
+      auto_apply: false
       enabled:
         - hermes-mobile-app-connector
   '';
@@ -197,6 +198,7 @@ let
   voiceConfigYaml = pkgs.writeText "hermes-voice-config.yaml" ''
     ${triageModel}
     ${voiceToolsets}
+    ${pluginsBlock}
   '';
 
   voiceSoulMd = pkgs.writeText "hermes-voice-SOUL.md" ''
