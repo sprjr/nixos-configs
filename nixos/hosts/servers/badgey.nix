@@ -8,12 +8,6 @@
 {
   imports = [ ../../modules/system/sops.nix ];
 
-  sops.secrets."cloudflare/acme-env" = {
-    sopsFile = ../../../sops-nix/relay.yaml;
-    owner = "root";
-    mode = "0400";
-  };
-
   services.hermes-fileshare.enable = true;
   homelab.frigate.enable = true;
 
@@ -98,14 +92,14 @@
       default_bind 100.92.2.143
       auto_https disable_redirects
     '';
-    virtualHosts."hermes.rawliyosh.com" = {
+    virtualHosts."hermes.mesh.rawliyosh.com" = {
       listenAddresses = [ "100.92.2.143" ];
-      useACMEHost = "hermes.rawliyosh.com";
       logFormat = ''
         output file /var/log/caddy/hermes.log
         format json
       '';
       extraConfig = ''
+        tls internal
         @mesh remote_ip 100.64.0.0/10
         handle @mesh {
           reverse_proxy 127.0.0.1:9119
@@ -137,16 +131,6 @@
         findtime = "10m";
         bantime = "1h";
       };
-    };
-  };
-
-  security.acme = {
-    acceptTerms = true;
-    defaults.email = "acme@rawliyosh.com";
-    certs."hermes.rawliyosh.com" = {
-      group = "caddy";
-      dnsProvider = "cloudflare";
-      environmentFile = config.sops.secrets."cloudflare/acme-env".path;
     };
   };
 
