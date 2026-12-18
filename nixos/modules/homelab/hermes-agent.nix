@@ -88,6 +88,12 @@ let
     "session_search"
     "frigate"
   ];
+  voiceToolsets = mkToolsets [
+    "memory"
+    "session_search"
+    "cronjob"
+    "web"
+  ];
 
   # Per-profile model assignments
   triageModel = mkModelBlock {
@@ -174,16 +180,10 @@ let
       enabled: true
       host: "127.0.0.1"
       port: 9119
-    wake_word:
-      enabled: true
-      surface: gui
-      capture: client
-      provider: openwakeword
-      phrase: hey hermes
-      sensitivity: 0.6
-      confirmation_frames: 3
     stt:
       provider: local
+    voice:
+      voice_chat_mode: chained
     tts:
       provider: piper
       piper:
@@ -191,6 +191,15 @@ let
     onboarding:
       seen:
         busy_input_prompt: true
+  '';
+
+  voiceConfigYaml = pkgs.writeText "hermes-voice-config.yaml" ''
+    ${triageModel}
+    ${voiceToolsets}
+  '';
+
+  voiceSoulMd = pkgs.writeText "hermes-voice-SOUL.md" ''
+    You are Hermes. Your replies are spoken aloud, so keep them to 1-3 short plain-text sentences with no markdown, lists, URLs, or preamble. Ask one short question only if you truly need to. Keep all text non-secret.
   '';
 
   coderConfigYaml = pkgs.writeText "hermes-coder-config.yaml" ''
@@ -645,6 +654,7 @@ in
     "d /var/lib/hermes-agent/profiles/coder-pro 0755 root root -"
     "d /var/lib/hermes-agent/profiles/researcher 0755 root root -"
     "d /var/lib/hermes-agent/profiles/home 0755 root root -"
+    "d /var/lib/hermes-agent/profiles/voice 0755 root root -"
     "d /var/lib/hermes-agent/references 0755 root root -"
   ];
 
@@ -736,6 +746,14 @@ in
       chmod 644 /var/lib/hermes-agent/profiles/home/SOUL.md
       cp ${config.sops.templates."hermes-profile-env".path} /var/lib/hermes-agent/profiles/home/.env
       chmod 644 /var/lib/hermes-agent/profiles/home/.env
+
+      # Voice profile
+      cp ${voiceConfigYaml} /var/lib/hermes-agent/profiles/voice/config.yaml
+      chmod 600 /var/lib/hermes-agent/profiles/voice/config.yaml
+      cp ${voiceSoulMd} /var/lib/hermes-agent/profiles/voice/SOUL.md
+      chmod 644 /var/lib/hermes-agent/profiles/voice/SOUL.md
+      cp ${config.sops.templates."hermes-profile-env".path} /var/lib/hermes-agent/profiles/voice/.env
+      chmod 644 /var/lib/hermes-agent/profiles/voice/.env
     '';
   };
 

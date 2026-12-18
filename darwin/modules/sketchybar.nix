@@ -264,31 +264,6 @@ print(color)
     ${timer-countdown-sh}/bin/timer-countdown.sh "$DURATION" &
     disown
   '';
-  # Voice gate: poll select.hermes_voice and show the active mode
-  hermes-voice-state-sh = pkgs.writeShellScriptBin "hermes-voice-state.sh" ''
-    TOKEN=$(cat /run/secrets/ha_token)
-    STATE=$(${pkgs.curl}/bin/curl -sf -H "Authorization: Bearer $TOKEN" \
-      http://shikisha:8123/api/states/select.hermes_voice | ${pkgs.jq}/bin/jq -r '.state')
-    case "$STATE" in
-      both) sketchybar --set "$NAME" icon.color=0xff81a1c1 label="both" ;;
-      text) sketchybar --set "$NAME" icon.color=0xffeceff4 label="text" ;;
-      *)    sketchybar --set "$NAME" icon.color=0xff57627A label="" ;;
-    esac
-  '';
-  # Voice gate: flip between text and both, then refresh the label
-  hermes-voice-click-sh = pkgs.writeShellScriptBin "hermes-voice-click.sh" ''
-    TOKEN=$(cat /run/secrets/ha_token)
-    STATE=$(${pkgs.curl}/bin/curl -sf -H "Authorization: Bearer $TOKEN" \
-      http://shikisha:8123/api/states/select.hermes_voice | ${pkgs.jq}/bin/jq -r '.state')
-    if [ "$STATE" = "both" ]; then NEXT=text; else NEXT=both; fi
-    ${pkgs.curl}/bin/curl -sf -X POST \
-      -H "Authorization: Bearer $TOKEN" \
-      -H "Content-Type: application/json" \
-      http://shikisha:8123/api/services/select/select_option \
-      -d "{\"entity_id\":\"select.hermes_voice\",\"option\":\"$NEXT\"}" > /dev/null
-    sleep 0.3
-    NAME=hermes_voice ${hermes-voice-state-sh}/bin/hermes-voice-state.sh
-  '';
   public-ip-sh = pkgs.writeShellScriptBin "public-ip.sh" ''
     IP=$(${pkgs.curl}/bin/curl -sf --max-time 5 https://ifconfig.me | tr -d '[:space:]')
     [ -z "$IP" ] && IP="offline"
@@ -524,22 +499,7 @@ in {
             --set ha_lamp background.padding_left=7 \
             --set ha_lamp update_freq=30 \
             --set ha_lamp script="${ha-lamp-state-sh}/bin/ha-lamp-state.sh" \
-            --set ha_lamp click_script="${ha-lamp-click-sh}/bin/ha-lamp-click.sh" \
-          # VOICE GATE (select.hermes_voice) - click flips text <-> both
-          sketchybar -m --add item hermes_voice left \
-            --set hermes_voice icon=󰍬 \
-            --set hermes_voice icon.padding_left=5 \
-            --set hermes_voice icon.padding_right=5 \
-            --set hermes_voice label.padding_right=5 \
-            --set hermes_voice label.padding_left=3 \
-            --set hermes_voice background.color=0xff57627A \
-            --set hermes_voice background.height=21 \
-            --set hermes_voice background.padding_left=7 \
-            --set hermes_voice update_freq=10 \
-            --set hermes_voice script="${hermes-voice-state-sh}/bin/hermes-voice-state.sh" \
-            --set hermes_voice click_script="${hermes-voice-click-sh}/bin/hermes-voice-click.sh"
-
-
+            --set ha_lamp click_script="${ha-lamp-click-sh}/bin/ha-lamp-click.sh"
           # OFFICE FAN 5M (script.turn_on_office_fan_for_5m)
           sketchybar -m --add item ha_script left \
             --set ha_script icon=󰐊 \

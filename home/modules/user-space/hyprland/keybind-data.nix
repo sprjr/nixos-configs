@@ -63,6 +63,10 @@ let
         { keys = "Super C"; desc = "clipboard history (fuzzel)"; bind = [ (k "SUPER + C" (exec "waybar-clipboard")) ]; }
         { keys = "Super P"; desc = "pick screen color"; bind = [ (k "SUPER + P" (exec "hyprpicker -a")) ]; }
         { keys = "Super T"; desc = "start countdown timer (fuzzel)"; bind = [ (k "SUPER + T" (exec "timer-start")) ]; }
+        { keys = "Super U"; desc = "Hermes push-to-talk (hold)"; bind = [
+          (k "SUPER + U" (exec "hermes-ptt-start"))
+          (ko "SUPER + U" (exec "hermes-ptt-stop") { release = true; })
+        ]; }
       ] ++ optionals (native && notify != null) [
         { keys = "Super N"; desc = "notification center"; bind = [ (k "SUPER + N" (exec notify.toggle)) ]; }
         { keys = "Super Shift N"; desc = "do-not-disturb toggle"; bind = [ (k "SUPER + SHIFT + N" (exec notify.dnd)) ]; }
@@ -229,7 +233,6 @@ let
     binds = [
       { keys = "Super O"; desc = "office fan on for 5 minutes"; bind = [ (k "SUPER + O" (exec "ha-run-script script.turn_on_office_fan_for_5m")) ]; }
       { keys = "Super Shift C"; desc = "camera feeds (fuzzel)"; bind = [ (k "SUPER + SHIFT + C" (exec "ha-cameras")) ]; }
-      { keys = "Super U"; desc = "Hermes voice mode (text <-> speech)"; bind = [ (k "SUPER + U" (exec "hermes-voice-toggle")) ]; }
     ];
   };
 
