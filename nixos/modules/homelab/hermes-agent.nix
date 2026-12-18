@@ -551,6 +551,7 @@ in
   sops.secrets."hermes-agent/dashboard-username" = { };
   sops.secrets."hermes-agent/dashboard-password" = { };
   sops.secrets."hermes-agent/dashboard-auth-secret" = { };
+  sops.secrets."hermes-agent/dashboard-session-token" = { };
   sops.secrets."hermes-agent/api-server-key" = { };
   sops.secrets."hermes-agent/cloud-api-key" = { };
   sops.secrets."hermes-agent/forgejo-pat" = { };
@@ -607,7 +608,9 @@ in
 
   sops.templates."hermes-agent-env" = {
     mode = "0400";
+    restartUnits = [ "podman-hermes-agent.service" ];
     content = ''
+      HERMES_DASHBOARD_SESSION_TOKEN=${config.sops.placeholder."hermes-agent/dashboard-session-token"}
       HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${config.sops.placeholder."hermes-agent/dashboard-username"}
       HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${config.sops.placeholder."hermes-agent/dashboard-password"}
       HERMES_DASHBOARD_BASIC_AUTH_SECRET=${config.sops.placeholder."hermes-agent/dashboard-auth-secret"}
