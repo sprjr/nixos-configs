@@ -8,6 +8,11 @@
 {
   imports = [ ../../modules/system/sops.nix ];
 
+  sops.secrets.cloudflare-api-token = {
+    owner = "root";
+    mode = "0400";
+  };
+
   services.hermes-fileshare.enable = true;
   homelab.frigate.enable = true;
 
@@ -58,6 +63,7 @@
 
   networking.networkmanager.enable = true;
   networking.firewall.enable = true;
+  networking.firewall.interfaces.netbird0.allowedTCPPorts = [ 443 ];
 
   hardware.graphics = {
     enable = true;
@@ -82,6 +88,32 @@
       # T3 requires a non-empty key; local Ollama ignores it.
       apiKey = "ollama";
       enabled = true;
+    };
+  };
+
+  services.caddy = {
+    enable = true;
+    virtualHosts."hermes.rawliyosh.com".extraConfig = ''
+      tls /var/lib/acme/hermes.rawliyosh.com/fullchain.pem /var/lib/acme/hermes.rawliyosh.com/key.pem
+      reverse_proxy 127.0.0.1:9119
+    '';
+  };
+
+  systemd.services.caddy = {
+    after = [ "acme-order-renew-hermes.rawliyosh.com.service" ];
+    wants = [ "acme-order-renew-hermes.rawliyosh.com.service" ];
+  };
+
+  security.acme = {
+    acceptTerms = true;
+    defaults.email = "acme@rawliyosh.com";
+    certs."hermes.rawliyosh.com" = {
+      group = "caddy";
+      dnsProvider = "cloudflare";
+      credentialFiles = {
+        "CLOUDFLARE_DNS_API_TOKEN_FILE" = config.sops.secrets.cloudflare-api-token.path;
+      };
+      postRun = "systemctl reload caddy.service";
     };
   };
 

@@ -180,6 +180,7 @@ let
       enabled: true
       host: "127.0.0.1"
       port: 9119
+      public_url: "https://hermes.rawliyosh.com"
     stt:
       provider: local
     voice:
@@ -808,13 +809,6 @@ in
   };
 
   networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" "enp0s31f6" ] (iface: {
-    allowedTCPPorts =
-      if iface == "enp0s31f6" then
-        [ 8642 ]
-      else
-        [
-          8642
-          9119
-        ];
+    allowedTCPPorts = [ 8642 ];
   });
 }
