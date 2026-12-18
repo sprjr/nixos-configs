@@ -98,12 +98,12 @@ let
 
       reply=$(jq -r '.choices[0].message.content' < "$resp")
       rm -f "$resp"
-      [ -n "$reply" ] && [ "$reply" != "null" ] || { notify-send "Hermes voice" "Empty reply"; exit 0; }
+      if [ -z "$reply" ] || [ "$reply" = "null" ]; then notify-send "Hermes voice" "Empty reply"; exit 0; fi
 
       cleaned=$(printf '%s' "$reply" | sed -E \
         -e 's/\*\*([^*]+)\*\*/\1/g' \
         -e 's/\*([^*]+)\*/\1/g' \
-        -e 's/`([^`]+)`/\1/g' \
+        -e 's/\x60([^\x60]+)\x60/\1/g' \
         -e 's/\[([^]]+)\]\([^)]+\)/\1/g')
 
       reply_wav=$(mktemp --suffix=.wav)
