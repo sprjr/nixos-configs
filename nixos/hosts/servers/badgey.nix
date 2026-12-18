@@ -121,7 +121,7 @@
     jails.caddy-hermes-401 = {
       filter = {
         Definition = {
-          failregex = ''^\{.*? "(client_ip|remote_ip)"\s*:\s*"<HOST>" .*? "status"\s*:\s*401[,}].*$'';
+          failregex = ''^\{\s*.*?"(?:client_ip|remote_ip)"\s*:\s*"<HOST>".*?"status"\s*:\s*401[,}].*$'';
           datepattern = ''"ts"\s*:\s*{EPOCH}'';
         };
       };
@@ -145,7 +145,6 @@
       credentialFiles = {
         "CLOUDFLARE_DNS_API_TOKEN_FILE" = config.sops.secrets.cloudflare-api-token.path;
       };
-      postRun = "systemctl reload caddy.service";
     };
   };
 
