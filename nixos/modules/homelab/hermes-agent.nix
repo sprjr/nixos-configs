@@ -180,6 +180,7 @@ let
       enabled: true
       host: "127.0.0.1"
       port: 9119
+      public_url: "https://hermes.mesh.rawliyosh.com"
     stt:
       provider: local
     voice:
@@ -549,6 +550,7 @@ in
   sops.secrets."hermes-agent/telegram-allowed-users" = { };
   sops.secrets."hermes-agent/dashboard-username" = { };
   sops.secrets."hermes-agent/dashboard-password" = { };
+  sops.secrets."hermes-agent/dashboard-auth-secret" = { };
   sops.secrets."hermes-agent/api-server-key" = { };
   sops.secrets."hermes-agent/cloud-api-key" = { };
   sops.secrets."hermes-agent/forgejo-pat" = { };
@@ -608,6 +610,7 @@ in
     content = ''
       HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${config.sops.placeholder."hermes-agent/dashboard-username"}
       HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${config.sops.placeholder."hermes-agent/dashboard-password"}
+      HERMES_DASHBOARD_BASIC_AUTH_SECRET=${config.sops.placeholder."hermes-agent/dashboard-auth-secret"}
       API_SERVER_KEY=${config.sops.placeholder."hermes-agent/api-server-key"}
       TELEGRAM_BOT_TOKEN=${config.sops.placeholder."hermes-agent/telegram-native-bot-token"}
       TELEGRAM_ALLOWED_USERS=${config.sops.placeholder."hermes-agent/telegram-allowed-users"}
@@ -781,7 +784,6 @@ in
     environment = {
       HERMES_HOME = "/opt/data";
       HERMES_WRITE_SAFE_ROOT = "/opt/data";
-      HERMES_DASHBOARD = "1";
       HERMES_TIMEZONE = "America/Denver";
       TZ = "America/Denver";
       HERMES_REDACT_SECRETS = "true";
@@ -808,13 +810,6 @@ in
   };
 
   networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" "enp0s31f6" ] (iface: {
-    allowedTCPPorts =
-      if iface == "enp0s31f6" then
-        [ 8642 ]
-      else
-        [
-          8642
-          9119
-        ];
+    allowedTCPPorts = [ 8642 ];
   });
 }

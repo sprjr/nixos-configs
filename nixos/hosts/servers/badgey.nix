@@ -58,6 +58,7 @@
 
   networking.networkmanager.enable = true;
   networking.firewall.enable = true;
+  networking.firewall.interfaces.netbird0.allowedTCPPorts = [ 443 ];
 
   hardware.graphics = {
     enable = true;
@@ -82,6 +83,54 @@
       # T3 requires a non-empty key; local Ollama ignores it.
       apiKey = "ollama";
       enabled = true;
+    };
+  };
+
+  services.caddy = {
+    enable = true;
+    globalConfig = ''
+      default_bind 100.92.2.143
+      auto_https disable_redirects
+    '';
+    virtualHosts."hermes.mesh.rawliyosh.com" = {
+      listenAddresses = [ "100.92.2.143" ];
+      logFormat = ''
+        output file /var/log/caddy/hermes.log
+        format json
+      '';
+      extraConfig = ''
+        tls internal
+        @mesh remote_ip 100.64.0.0/10
+        handle @mesh {
+          reverse_proxy 127.0.0.1:9119
+        }
+        respond 403
+      '';
+    };
+  };
+
+  systemd.services.caddy = {
+    after = [ "netbird-default.service" ];
+    wants = [ "netbird-default.service" ];
+  };
+
+  services.fail2ban = {
+    enable = true;
+    jails.caddy-hermes-401 = {
+      filter = {
+        Definition = {
+          failregex = ''^\{\s*.*?"(?:client_ip|remote_ip)"\s*:\s*"<HOST>".*?"status"\s*:\s*401[,}].*$'';
+          datepattern = ''"ts"\s*:\s*{EPOCH}'';
+        };
+      };
+      settings = {
+        logpath = "/var/log/caddy/hermes.log";
+        backend = "auto";
+        port = "443";
+        maxretry = 5;
+        findtime = "10m";
+        bantime = "1h";
+      };
     };
   };
 
