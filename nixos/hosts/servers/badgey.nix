@@ -93,7 +93,10 @@
 
   services.caddy = {
     enable = true;
-    globalConfig = "default_bind 100.92.2.143";
+    globalConfig = ''
+      default_bind 100.92.2.143
+      auto_https disable_redirects
+    '';
     virtualHosts."hermes.rawliyosh.com" = {
       listenAddresses = [ "100.92.2.143" ];
       useACMEHost = "hermes.rawliyosh.com";
@@ -142,9 +145,7 @@
     certs."hermes.rawliyosh.com" = {
       group = "caddy";
       dnsProvider = "cloudflare";
-      credentialFiles = {
-        "CLOUDFLARE_DNS_API_TOKEN_FILE" = config.sops.secrets.cloudflare-api-token.path;
-      };
+      environmentFile = config.sops.secrets.cloudflare-api-token.path;
     };
   };
 
