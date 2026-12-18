@@ -111,6 +111,7 @@ in
     ./widgets/comin-state.nix
     ./widgets/status-center.nix
     ./widgets/homeassistant.nix
+    ./widgets/push-to-talk.nix
     ./widgets/timer.nix
     ./widgets/budslink.nix
     ./widgets/vpn.nix
