@@ -102,6 +102,10 @@
         tls internal
         @mesh remote_ip 100.64.0.0/10
         handle @mesh {
+          handle /root.crt {
+            root * /var/lib/caddy/.local/share/caddy/pki/authorities/local
+            file_server
+          }
           reverse_proxy 127.0.0.1:9119
         }
         respond 403
