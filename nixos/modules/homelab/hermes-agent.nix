@@ -55,6 +55,7 @@ let
     "delegation"
     "cronjob"
     "blender"
+    "ha"
   ];
   coderToolsets = mkToolsets [
     "terminal"
@@ -87,6 +88,7 @@ let
     "memory"
     "session_search"
     "frigate"
+    "ha"
   ];
   voiceToolsets = mkToolsets [
     "memory"
@@ -130,6 +132,9 @@ let
       blender:
         url: http://127.0.0.1:8651/mcp
         timeout: 600
+      ha:
+        url: http://shikisha:8123/api/mcp
+        auth: oauth
   '';
 
   pluginsBlock = ''
