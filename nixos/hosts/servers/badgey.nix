@@ -12,6 +12,7 @@
   homelab.frigate.enable = true;
 
   services.blender-mcp.enable = true;
+  services.kokoro-tts.enable = true;
 
   services.frigate-analyzer = {
     enable = true;
