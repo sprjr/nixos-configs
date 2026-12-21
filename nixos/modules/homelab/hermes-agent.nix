@@ -192,9 +192,16 @@ let
     voice:
       voice_chat_mode: chained
     tts:
-      provider: piper
-      piper:
-        voice: en_US-lessac-medium
+      provider: kokoro
+      providers:
+        kokoro:
+          type: command
+          command: "python3 /opt/data/scripts/kokoro-tts.py --text {input_path} --out {output_path} --voice {voice} --speed {speed}"
+          voice: af_bella
+          speed: 1.0
+          output_format: wav
+          voice_compatible: true
+          timeout: 300
     onboarding:
       seen:
         busy_input_prompt: true
