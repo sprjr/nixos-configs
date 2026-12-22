@@ -20,6 +20,9 @@ in
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.initrd.systemd.enable = true;
+  boot.consoleLogLevel = 3;
+  services.bootvine.enable = true;
 
   networking.hostName = "stargazer";
 

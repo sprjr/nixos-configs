@@ -12,6 +12,10 @@
       url = "github:nlewo/comin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     kotoba = {
       url = "github:sprjr/kotoba";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -146,6 +150,7 @@
   outputs =
     inputs@{
       self,
+      bootvine,
       comin,
       darwin,
       disko,
@@ -525,6 +530,7 @@
             modules = [
               disko.nixosModules.disko
               nixos-facter-modules.nixosModules.facter
+              bootvine.nixosModules.default
               comin.nixosModules.comin
               home-manager.nixosModules.home-manager
               nix-flatpak.nixosModules.nix-flatpak
