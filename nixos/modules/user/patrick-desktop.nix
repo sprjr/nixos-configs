@@ -5,7 +5,7 @@
   home-manager,
   ags,
   caelestia-shell,
-  hex,
+  voxtype,
   sops-nix,
   spicetify-nix,
   hokum,
@@ -55,7 +55,7 @@
         dark-wallpaper-laptop
         ags
         spicetify-nix
-        hex
+        voxtype
         hokum
         kotoba
         ;
