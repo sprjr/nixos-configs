@@ -5,6 +5,7 @@
   home-manager,
   ags,
   voxtype,
+  concord,
   sops-nix,
   spicetify-nix,
   hokum,
@@ -52,7 +53,7 @@
   # Home-Manager
   home-manager = {
     extraSpecialArgs = {
-      inherit dark-wallpaper-laptop ags spicetify-nix voxtype hokum kotoba;
+      inherit dark-wallpaper-laptop ags spicetify-nix voxtype concord hokum kotoba;
       hyprlandWallpapers = [
         dark-wallpaper-laptop
         dark-wallpaper-2

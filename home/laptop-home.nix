@@ -12,6 +12,7 @@
     ./modules/general/packages.nix
     ./modules/general/workstation-packages.nix
     ./modules/general/voxtype.nix
+    ./modules/general/concord.nix
     ./modules/tools/alacritty.nix
     ./modules/tools/claude.nix
     ./modules/tools/opencode.nix
