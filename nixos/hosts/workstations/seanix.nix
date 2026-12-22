@@ -21,7 +21,7 @@ in
 
   # LUKS disk swap is the fallback after zram; zram-only tuning thrashes it.
   boot.kernel.sysctl = {
-    "vm.swappiness"   = 60;
+    "vm.swappiness" = 60;
     "vm.page-cluster" = 3;
   };
 
@@ -55,7 +55,10 @@ in
   #  autoGenerateKeys.enable = true;
   #};
   boot.initrd.systemd.tpm2.enable = true;
-  boot.initrd.availableKernelModules = [ "tpm_tis" "tpm_crb" ];
+  boot.initrd.availableKernelModules = [
+    "tpm_tis"
+    "tpm_crb"
+  ];
 
   boot.initrd.luks.devices."luks-f9b0a070-8711-4b4a-84ac-a70044729daf" = {
     device = "/dev/disk/by-uuid/f9b0a070-8711-4b4a-84ac-a70044729daf";
@@ -279,6 +282,7 @@ in
     freetube
     gamescope
     gimp
+    innoextract
     iotop
     kubectl
     kind
