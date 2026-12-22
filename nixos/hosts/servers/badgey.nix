@@ -75,16 +75,36 @@
     environmentVariables.HSA_OVERRIDE_GFX_VERSION = "10.1.0";
   };
 
+  sops.templates."t3code-ollama-env" = {
+    mode = "0400";
+    restartUnits = [ "t3code.service" ];
+    content = ''
+      OLLAMA_API_KEY=${config.sops.placeholder."hermes-agent/cloud-api-key"}
+    '';
+  };
+
   services.t3code = {
     enable = true;
-    settings.textGenerators.ollama = {
-      kind = "openaiCompatible";
-      label = "Ollama (local)";
-      baseUrl = "http://127.0.0.1:11434/v1";
-      # T3 requires a non-empty key; local Ollama ignores it.
-      apiKey = "ollama";
-      enabled = true;
+    settings = {
+      textGenerators.ollama = {
+        kind = "openaiCompatible";
+        label = "Ollama (local)";
+        baseUrl = "http://127.0.0.1:11434/v1";
+        # T3 requires a non-empty key; local Ollama ignores it.
+        apiKey = "ollama";
+        enabled = true;
+      };
+      providerInstances.opencode = {
+        driver = "opencode";
+        enabled = true;
+      };
     };
+  };
+
+  systemd.services.t3code = {
+    after = [ "sops-secrets-rendered.service" ];
+    requires = [ "sops-secrets-rendered.service" ];
+    serviceConfig.EnvironmentFile = [ config.sops.templates."t3code-ollama-env".path ];
   };
 
   services.caddy = {
