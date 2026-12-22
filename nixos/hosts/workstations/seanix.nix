@@ -284,7 +284,6 @@ in
     kind
     looking-glass-client
     lyrebird
-    opencode
     opencv
     orthanc
     pinta
