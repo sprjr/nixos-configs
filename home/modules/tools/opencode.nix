@@ -6,6 +6,24 @@
 }:
 
 let
+  opencodeWithEnv =
+    envFile:
+    let
+      wrap = pkgs.writeShellScript "opencode-env" ''
+        set -a
+        [ -r ${envFile} ] && . ${envFile}
+        set +a
+        exec ${pkgs.opencode}/bin/opencode "$@"
+      '';
+    in
+    pkgs.runCommandLocal "opencode-env" { } ''
+      mkdir -p $out
+      cp -rs ${pkgs.opencode}/. $out/
+      chmod -R u+w $out
+      rm -f $out/bin/opencode
+      ln -s ${wrap} $out/bin/opencode
+    '';
+
   agentPermissions = {
     read = "allow";
     edit = "ask";
@@ -86,12 +104,23 @@ let
 in
 
 {
-  home.packages = with pkgs; [
-    opencode
-    opencode-desktop
-  ];
+  options.patrick.home.opencode.envFile = lib.mkOption {
+    type = lib.types.nullOr lib.types.str;
+    default = null;
+  };
 
-  xdg.configFile."opencode/opencode.json".source = pkgs.runCommand "opencode-config.json" { } ''
-    ${pkgs.jq}/bin/jq '.' ${pkgs.writeText "opencode-config-raw.json" opencodeSettings} > $out
-  '';
+  config = {
+    home.packages = with pkgs; [
+      (if config.patrick.home.opencode.envFile != null then
+        opencodeWithEnv config.patrick.home.opencode.envFile
+      else
+        opencode
+      )
+      opencode-desktop
+    ];
+
+    xdg.configFile."opencode/opencode.json".source = pkgs.runCommand "opencode-config.json" { } ''
+      ${pkgs.jq}/bin/jq '.' ${pkgs.writeText "opencode-config-raw.json" opencodeSettings} > $out
+    '';
+  };
 }
