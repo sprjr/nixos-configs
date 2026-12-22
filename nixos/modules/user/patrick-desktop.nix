@@ -6,6 +6,7 @@
   ags,
   caelestia-shell,
   voxtype,
+  concord,
   sops-nix,
   spicetify-nix,
   hokum,
@@ -56,6 +57,7 @@
         ags
         spicetify-nix
         voxtype
+        concord
         hokum
         kotoba
         ;

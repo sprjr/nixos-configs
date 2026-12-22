@@ -17,7 +17,7 @@ let
       tab name="comms" {
         pane split_direction="Vertical" {
           pane command="himalaya" {}
-          pane command="discordo" {}
+          pane command="concord" {}
         }
       }
       tab name="work" {

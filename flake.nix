@@ -36,6 +36,9 @@
     voxtype = {
       url = "github:peteonrails/voxtype/v1.3.2";
     };
+    concord = {
+      url = "github:chojs23/concord/v2.8.0";
+    };
     hokum = {
       url = "github:anomalyco/hokum";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -149,6 +152,7 @@
       ghostty,
       heywoodlh-configs,
       voxtype,
+      concord,
       home-manager,
       hokum,
       hyprsession,
