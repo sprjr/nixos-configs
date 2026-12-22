@@ -13,8 +13,8 @@ render_emoji = false
 
 [markdown.highlighting]
 style = "inline"
-extra_themes = ["themes/catppuccin-mocha.sublime-color-scheme"]
-theme = "Catppuccin Mocha"
+extra_themes = ["themes/stuckinvim.sublime-color-scheme"]
+theme = "StuckInVim"
 
 [[taxonomies]]
 name = "tags"
