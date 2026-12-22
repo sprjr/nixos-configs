@@ -81,6 +81,28 @@
         caelestia-shell.homeManagerModules.default
         ../../../home/desktop-home.nix
       ];
+
+      patrick.home.opencode = {
+        ollamaBaseUrl = "http://127.0.0.1:11434/v1";
+        model = "qwen3.5:9b";
+      };
+
+      programs.t3code = {
+        package = pkgs.t3code.override { enableOpencode = true; };
+        userSettings = lib.mkForce {
+          textGenerators.ollama = {
+            kind = "openaiCompatible";
+            label = "Ollama (local)";
+            baseUrl = "http://127.0.0.1:11434/v1";
+            apiKey = "ollama";
+            enabled = true;
+          };
+          providerInstances.opencode = {
+            driver = "opencode";
+            enabled = true;
+          };
+        };
+      };
     };
   };
 }

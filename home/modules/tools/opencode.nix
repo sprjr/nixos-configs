@@ -6,6 +6,8 @@
 }:
 
 let
+  cfg = config.patrick.home.opencode;
+
   agentPermissions = {
     read = "allow";
     edit = "ask";
@@ -25,7 +27,7 @@ let
     default_agent = "general";
     autoupdate = false;
     share = "disabled";
-    model = "ollama/qwen3:8b";
+    model = "ollama/${cfg.model}";
     mcpServers = {
       nixos = {
         command = "${pkgs.nix}/bin/nix";
@@ -40,12 +42,20 @@ let
         name = "Ollama";
         npm = "@ai-sdk/openai-compatible";
         options = {
-          baseURL = "http://badgey:11434/v1";
+          baseURL = cfg.ollamaBaseUrl;
         };
         models = {
           "qwen3:8b" = {
             _launch = false;
             name = "qwen3:8b";
+          };
+          "qwen3.5:9b" = {
+            _launch = false;
+            name = "qwen3.5:9b";
+          };
+          "qwen3.5:35b" = {
+            _launch = false;
+            name = "qwen3.5:35b";
           };
           "qwen3.5:4b" = {
             _launch = false;
@@ -86,12 +96,25 @@ let
 in
 
 {
-  home.packages = with pkgs; [
-    opencode
-    opencode-desktop
-  ];
+  options.patrick.home.opencode = {
+    ollamaBaseUrl = lib.mkOption {
+      type = lib.types.str;
+      default = "http://badgey:11434/v1";
+    };
+    model = lib.mkOption {
+      type = lib.types.str;
+      default = "qwen3:8b";
+    };
+  };
 
-  xdg.configFile."opencode/opencode.json".source = pkgs.runCommand "opencode-config.json" { } ''
-    ${pkgs.jq}/bin/jq '.' ${pkgs.writeText "opencode-config-raw.json" opencodeSettings} > $out
-  '';
+  config = {
+    home.packages = with pkgs; [
+      opencode
+      opencode-desktop
+    ];
+
+    xdg.configFile."opencode/opencode.json".source = pkgs.runCommand "opencode-config.json" { } ''
+      ${pkgs.jq}/bin/jq '.' ${pkgs.writeText "opencode-config-raw.json" opencodeSettings} > $out
+    '';
+  };
 }
