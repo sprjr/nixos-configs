@@ -30,9 +30,9 @@ drive the two view sections.
 `templates/base.html` carries the shell and the navigation. `index.html` is the home page,
 `section.html` the post list, `topic_section.html` the technical/personal views, and `page.html`
 the single-post layout. `projects.html` and `reading.html` are the data-driven pages,
-`tags/list.html` and `tags/single.html` the taxonomy pages, and `404.html` the not-found page.
+`tags/list.html` and `tags/single.html` the taxonomy pages, and `404.html` a fallback not-found page.
 
-Syntax highlighting uses a Catppuccin Mocha scheme shipped in `themes/` and registered through
+Syntax highlighting uses the `StuckInVim` scheme shipped in `themes/` and registered through
 `[markdown.highlighting]`; it is not syntect's bundled palette. `static/style.css` is the only
 stylesheet, and `static/robots.txt` is served verbatim.
 
@@ -48,6 +48,8 @@ because Zola constructs an HTTP client at startup even when nothing is fetched.
 ## Deployment
 
 The same module declares the Caddy vhosts: `stuckinvim.io` serves the built output over ACME TLS
-with gzip/zstd encoding, and `www.stuckinvim.io` redirects permanently to the apex. The vhost runs
+with gzip/zstd encoding, and `www.stuckinvim.io` redirects permanently to the apex. Missing paths
+get the Vim-themed page from `nixos/modules/web/error-pages/stuckinvim-404.html` through
+`404-caddy.nix`; that page is the design reference for the site palette and type. The vhost runs
 on `ds9`. Pushing to `main` is the deploy — the host picks the change up through comin, and there
 is no separate publishing step.
