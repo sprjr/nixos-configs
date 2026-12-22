@@ -18,7 +18,6 @@
       caligula
       chafa
       direnv
-      discordo
       docker
       docker-compose
       dua
