@@ -117,6 +117,14 @@
   systemd.services.caddy = {
     after = [ "netbird-default.service" ];
     wants = [ "netbird-default.service" ];
+    preStart = ''
+      i=0
+      until ${pkgs.iproute2}/bin/ip -4 addr show dev netbird0 | grep -Fq '100.92.2.143'; do
+          i=$((i + 1))
+          [ "$i" -ge 30 ] && { echo "netbird0 has no 100.92.2.143 after 30s" >&2; exit 1; }
+          sleep 1
+      done
+    '';
   };
 
   services.fail2ban = {
