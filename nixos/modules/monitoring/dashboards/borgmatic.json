@@ -101,7 +101,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_last_run_success",
+          "expr": "max by (target) (borgmatic_last_run_success)",
           "legendFormat": "{{target}}",
           "instant": true,
           "range": false
@@ -212,7 +212,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_state_code",
+          "expr": "max by (target) (borgmatic_state_code)",
           "legendFormat": "{{target}}",
           "instant": true,
           "range": false
@@ -294,7 +294,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_collector_error",
+          "expr": "max(borgmatic_collector_error)",
           "legendFormat": "{{target}}",
           "instant": true,
           "range": false
@@ -363,7 +363,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_status_age_seconds",
+          "expr": "max(borgmatic_status_age_seconds)",
           "legendFormat": "{{target}}",
           "instant": true,
           "range": false
@@ -424,7 +424,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_last_run_finish_timestamp_seconds",
+          "expr": "max by (target) (borgmatic_last_run_finish_timestamp_seconds) * 1000",
           "legendFormat": "{{target}}",
           "instant": true,
           "range": false
@@ -485,7 +485,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_last_run_duration_seconds",
+          "expr": "max by (target) (borgmatic_last_run_duration_seconds)",
           "legendFormat": "{{target}}",
           "instant": true,
           "range": false
@@ -546,7 +546,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_attempt",
+          "expr": "max by (target) (borgmatic_attempt)",
           "legendFormat": "{{target}}",
           "instant": true,
           "range": false
@@ -582,7 +582,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "noValue": "not running"
         },
         "overrides": []
       },
@@ -607,7 +608,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_progress_ratio",
+          "expr": "max by (target) (borgmatic_progress_ratio)",
           "legendFormat": "{{target}}",
           "instant": true,
           "range": false
@@ -669,7 +670,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_last_run_duration_seconds",
+          "expr": "max by (target) (borgmatic_last_run_duration_seconds)",
           "legendFormat": "{{target}}"
         }
       ]
@@ -729,7 +730,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_egress_bytes",
+          "expr": "max by (target) (borgmatic_egress_bytes)",
           "legendFormat": "{{target}} sent"
         },
         {
@@ -738,7 +739,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_ingress_bytes",
+          "expr": "max by (target) (borgmatic_ingress_bytes)",
           "legendFormat": "{{target}} received"
         }
       ]
@@ -867,7 +868,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "borgmatic_state_code",
+          "expr": "max by (target) (borgmatic_state_code)",
           "legendFormat": "{{target}}"
         }
       ]
