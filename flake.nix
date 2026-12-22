@@ -37,12 +37,8 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hex = {
-      url = "github:anomalyco/hex";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
-      };
+    voxtype = {
+      url = "github:peteonrails/voxtype/v1.3.2";
     };
     hokum = {
       url = "github:anomalyco/hokum";
@@ -157,7 +153,7 @@
       flake-utils,
       ghostty,
       heywoodlh-configs,
-      hex,
+      voxtype,
       home-manager,
       hokum,
       hyprsession,
