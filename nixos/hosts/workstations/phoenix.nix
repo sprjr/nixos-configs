@@ -5,7 +5,10 @@
 }:
 
 {
-  imports = [ ../../modules/system/sops.nix ];
+  imports = [
+    ../../modules/system/bootvine.nix
+    ../../modules/system/sops.nix
+  ];
 
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
