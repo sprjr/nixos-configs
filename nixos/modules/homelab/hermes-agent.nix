@@ -134,7 +134,8 @@ let
         timeout: 600
       ha:
         url: http://shikisha:8123/api/mcp
-        auth: oauth
+        headers:
+          Authorization: "Bearer ''${HA_TOKEN}"
   '';
 
   pluginsBlock = ''
