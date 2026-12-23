@@ -14,6 +14,7 @@ let
 in
 {
   imports = [
+    ../../modules/system/bootvine.nix
     ../../modules/system/sops.nix
   ];
 

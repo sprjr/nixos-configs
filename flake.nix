@@ -149,7 +149,6 @@
   outputs =
     inputs@{
       self,
-      bootvine,
       comin,
       darwin,
       disko,
@@ -530,7 +529,6 @@
             modules = [
               disko.nixosModules.disko
               nixos-facter-modules.nixosModules.facter
-              bootvine.nixosModules.default
               comin.nixosModules.comin
               home-manager.nixosModules.home-manager
               nix-flatpak.nixosModules.nix-flatpak

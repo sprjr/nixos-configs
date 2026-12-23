@@ -15,6 +15,7 @@ let
 in
 {
   imports = [
+    ../../modules/system/bootvine.nix
     ../../modules/system/sops.nix
     ../../modules/system/btrfs-config.nix
     ../../modules/system/esp-tooling.nix
