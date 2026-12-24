@@ -112,6 +112,8 @@ in
       "font-jetbrains-mono-nerd-font"
       "ghostty"
       "google-chrome"
+      "google-drive"
+      "hermes-desktop"
       "libreoffice"
       "localsend"
       "microsoft-office"
@@ -134,7 +136,10 @@ in
   };
 
   # Home-Manager configuration
-  home-manager.extraSpecialArgs = { spicetify-nix = null; configRoot = null; };
+  home-manager.extraSpecialArgs = {
+    spicetify-nix = null;
+    configRoot = null;
+  };
   home-manager.users.patrick.imports = [ ../../home/darwin-home.nix ];
 
   # Allow unfree packages

@@ -117,6 +117,8 @@ in
       "docker-desktop"
       "font-jetbrains-mono-nerd-font"
       "ghostty"
+      "hermes-desktop"
+      "hermes-conduit"
       "iterm2"
       "localsend"
       "microsoft-remote-desktop"
@@ -138,7 +140,10 @@ in
   };
 
   # Home-Manager configuration
-  home-manager.extraSpecialArgs = { spicetify-nix = null; configRoot = null; };
+  home-manager.extraSpecialArgs = {
+    spicetify-nix = null;
+    configRoot = null;
+  };
   home-manager.users.patrick.imports = [ ../../home/darwin-home.nix ];
 
   # Allow unfree packages
@@ -146,7 +151,11 @@ in
 
   nix.gc = {
     automatic = true;
-    interval = { Weekday = 0; Hour = 2; Minute = 0; };
+    interval = {
+      Weekday = 0;
+      Hour = 2;
+      Minute = 0;
+    };
     options = "--delete-older-than 14d";
   };
 

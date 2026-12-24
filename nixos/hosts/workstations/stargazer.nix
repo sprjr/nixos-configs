@@ -11,7 +11,10 @@ let
   pkgs-stable = nixpkgs-stable.legacyPackages.${system};
 in
 {
-  imports = [ ../../modules/system/sops.nix ];
+  imports = [
+    ../../modules/system/bootvine.nix
+    ../../modules/system/sops.nix
+  ];
 
   boot.kernelPackages = pkgs.linuxPackages_zen;
   # RMI4 InterTouch is broken on this model; force the PS/2 path.
@@ -20,8 +23,6 @@ in
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.consoleLogLevel = 3;
-  services.bootvine.enable = true;
 
   networking.hostName = "stargazer";
 

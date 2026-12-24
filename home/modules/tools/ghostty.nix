@@ -8,7 +8,6 @@
     package = if pkgs.stdenv.hostPlatform.isDarwin then null else pkgs.ghostty;
     settings = {
       bold-is-bright = true;
-      background-blur = 25;
       term = "screen-256color";
       cursor-style = "bar";
       window-decoration = "none";
