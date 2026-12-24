@@ -23,6 +23,7 @@ in
     home-manager.nixosModules.home-manager
     ../../modules/homelab/syncthing-hub.nix
     ../../modules/homelab/vikunja.nix
+    ../../modules/homelab/opentodo.nix
     ../../modules/homelab/donetick.nix
     ../../modules/homelab/kiwix-server.nix
     ../../modules/homelab/memos.nix
