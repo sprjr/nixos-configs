@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santa Tracker — NORTHCOM Holiday Command</title>
+  <style>
+    :root {
+      --bg: #050b14;
+      --panel: rgba(12, 26, 43, 0.85);
+      --accent: #00e5ff;
+      --accent-dim: #008ba3;
+      --gold: #ffd700;
+      --text: #e6f4ff;
+      --muted: #8aa4be;
+      --danger: #ff4d4d;
+      --success: #3dff7a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      height: 100%;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      position: relative;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.6rem 1rem;
+      background: linear-gradient(90deg, rgba(0,229,255,0.1) 0%, rgba(0,0,0,0) 100%);
+      border-bottom: 1px solid rgba(0,229,255,0.2);
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0; font-size: 1.2rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent);
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .status-pill {
+      font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 999px;
+      background: rgba(0,229,255,0.15); border: 1px solid var(--accent-dim);
+      color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; }
+    main { position: relative; overflow: hidden; }
+    .map-wrap {
+      position: absolute; inset: 0; overflow: hidden; cursor: grab;
+      background: radial-gradient(circle at 50% 50%, rgba(0,40,60,0.6) 0%, rgba(5,11,20,1) 80%);
+    }
+    .map-wrap:active { cursor: grabbing; }
+    .map-svg {
+      width: 100%; height: 100%;
+      transform-origin: 50% 50%;
+      transition: transform 0.1s ease-out;
+    }
+    .grid { stroke: rgba(0,229,255,0.08); stroke-width: 1; fill: none; }
+    .city-dot {
+      fill: var(--accent); opacity: 0.6;
+      transition: opacity 0.2s, r 0.2s;
+    }
+    .city-dot:hover { opacity: 1; fill: var(--gold); }
+    .city-label {
+      fill: var(--text); font-size: 6px; opacity: 0.5;
+      pointer-events: none; text-anchor: middle;
+    }
+    .santa-dot {
+      fill: var(--danger); filter: drop-shadow(0 0 8px var(--danger));
+      animation: pulse 1.2s infinite;
+    }
+    .santa-ring {
+      fill: none; stroke: var(--danger); stroke-width: 1;
+      opacity: 0.4; animation: ripple 1.6s infinite;
+    }
+    @keyframes pulse { 0%,100% { r: 6 } 50% { r: 8 } }
+    @keyframes ripple { 0% { r: 6; opacity: 0.5 } 100% { r: 24; opacity: 0 } }
+    .trail { fill: none; stroke: rgba(255,77,77,0.4); stroke-width: 2; stroke-linecap: round; }
+    .panel {
+      position: absolute; background: var(--panel);
+      border: 1px solid rgba(0,229,255,0.2); border-radius: 8px;
+      padding: 0.8rem; backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 5;
+    }
+    .panel h2 { margin: 0 0 0.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+    .next-stop { top: 1rem; left: 1rem; width: min(320px, 30vw); }
+    .next-stop .big { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+    .next-stop .detail { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+    .next-stop .countdown { font-size: 2rem; font-variant-numeric: tabular-nums; margin: 0.5rem 0; }
+    .stats { top: 1rem; right: 1rem; width: min(240px, 25vw); }
+    .stats dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 0.6rem; font-size: 0.85rem; }
+    .stats dt { color: var(--muted); }
+    .stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .reindeer { bottom: 1rem; left: 1rem; width: min(320px, 30vw); max-height: 30vh; overflow-y: auto; }
+    .reindeer ul { margin: 0; padding: 0; list-style: none; }
+    .reindeer li { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 0.15rem 0; }
+    .ticker { bottom: 1rem; right: 1rem; width: min(360px, 35vw); }
+    .ticker p { margin: 0; font-size: 0.9rem; line-height: 1.35; }
+    .snow {
+      position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    }
+    .flake {
+      position: absolute; top: -10px; color: rgba(255,255,255,0.6);
+      font-size: 0.8rem; animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(110vh); } }
+    .overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(5,11,20,0.85); z-index: 20; text-align: center;
+    }
+    .overlay-card { max-width: 520px; padding: 2rem; }
+    .overlay-card h2 { font-size: 2rem; color: var(--gold); margin: 0 0 1rem; }
+    .overlay-card p { color: var(--muted); font-size: 1.1rem; }
+    .hidden { display: none !important; }
+    .tz-note { font-size: 0.7rem; color: var(--muted-dim); margin-top: 0.5rem; }
+    @media (max-width: 800px) {
+      .panel { width: auto !important; left: 0.5rem !important; right: 0.5rem !important; }
+      .next-stop, .stats, .reindeer, .ticker { position: relative; top: auto; bottom: auto; left: auto; right: auto; margin: 0.5rem; }
+      .app { grid-template-rows: auto 1fr auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>
+        <span>🎅</span>
+        NORTHCOM Holiday Command — Santa Tracker
+      </h1>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <span class="status-pill" id="status">Acquiring signal…</span>
+        <span class="clock" id="clock">--:--:-- UTC</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="map-wrap" id="mapWrap">
+        <svg class="map-svg" id="mapSvg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice">
+          <g id="gridLayer"></g>
+          <g id="trailLayer"></g>
+          <g id="cityLayer"></g>
+          <g id="santaLayer"></g>
+        </svg>
+      </div>
+
+      <div class="snow" id="snow" aria-hidden="true"></div>
+
+      <div class="panel next-stop" id="nextStop">
+        <h2>For you</h2>
+        <div class="big" id="forYouCity">--</div>
+        <div class="detail" id="forYouWhen">--</div>
+        <div class="countdown" id="forYouCountdown">--</div>
+        <div class="tz-note" id="tzNote">--</div>
+      </div>
+
+      <div class="panel stats">
+        <h2>Sleigh telemetry</h2>
+        <dl>
+          <dt>Gifts delivered</dt><dd id="statGifts">--</dd>
+          <dt>Speed</dt><dd id="statSpeed">--</dd>
+          <dt>Altitude</dt><dd id="statAlt">--</dd>
+          <dt>Cabin temp</dt><dd id="statTemp">--</dd>
+        </dl>
+      </div>
+
+      <div class="panel reindeer">
+        <h2>Reindeer status</h2>
+        <ul id="reindeerList"></ul>
+      </div>
+
+      <div class="panel ticker">
+        <h2>Latest dispatch</h2>
+        <p id="tickerText">Waiting for North Pole comms…</p>
+      </div>
+
+      <div class="overlay hidden" id="overlay">
+        <div class="overlay-card">
+          <h2 id="overlayTitle">--</h2>
+          <p id="overlayBody">--</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const TRACKER_YEAR = 2026;
+    const START_UTC = Date.UTC(TRACKER_YEAR, 11, 24, 6, 0, 0); // 2026-12-24 06:00 UTC
+    const END_UTC = Date.UTC(TRACKER_YEAR, 11, 25, 7, 0, 0);   // 2026-12-25 07:00 UTC
+    const MAP_W = 1000, MAP_H = 500;
+
+    let schedule = [];
+    let serverSkewMs = 0;
+    let state = 'loading';
+    let viewerTzOffsetMin = -new Date().getTimezoneOffset();
+    let viewerTzName = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    const els = {
+      status: document.getElementById('status'),
+      clock: document.getElementById('clock'),
+      mapWrap: document.getElementById('mapWrap'),
+      mapSvg: document.getElementById('mapSvg'),
+      gridLayer: document.getElementById('gridLayer'),
+      cityLayer: document.getElementById('cityLayer'),
+      santaLayer: document.getElementById('santaLayer'),
+      trailLayer: document.getElementById('trailLayer'),
+      forYouCity: document.getElementById('forYouCity'),
+      forYouWhen: document.getElementById('forYouWhen'),
+      forYouCountdown: document.getElementById('forYouCountdown'),
+      tzNote: document.getElementById('tzNote'),
+      statGifts: document.getElementById('statGifts'),
+      statSpeed: document.getElementById('statSpeed'),
+      statAlt: document.getElementById('statAlt'),
+      statTemp: document.getElementById('statTemp'),
+      reindeerList: document.getElementById('reindeerList'),
+      tickerText: document.getElementById('tickerText'),
+      overlay: document.getElementById('overlay'),
+      overlayTitle: document.getElementById('overlayTitle'),
+      overlayBody: document.getElementById('overlayBody'),
+      snow: document.getElementById('snow'),
+    };
+
+    async function init() {
+      makeSnow();
+      try {
+        const res = await fetch('/schedule.json', { cache: 'no-store' });
+        const serverDate = new Date(res.headers.get('Date') || Date.now());
+        schedule = await res.json();
+        const localAtFetch = Date.now();
+        serverSkewMs = serverDate.getTime() - localAtFetch;
+        renderStaticMap();
+        tick();
+        setInterval(tick, 1000);
+      } catch (err) {
+        els.status.textContent = 'Signal lost';
+        showOverlay('Unable to reach Santa', `Could not load the schedule: ${err.message}`);
+      }
+    }
+
+    function serverNow() {
+      return Date.now() + serverSkewMs;
+    }
+
+    function formatDuration(ms) {
+      if (ms < 0) ms = 0;
+      const sec = Math.floor(ms / 1000);
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const parts = [];
+      if (h) parts.push(`${h}h`);
+      if (m || h) parts.push(`${m}m`);
+      parts.push(`${s}s`);
+      return parts.join(' ');
+    }
+
+    function formatLocalTime(utcMs, tzName) {
+      return new Date(utcMs).toLocaleTimeString('en-US', {
+        timeZone: tzName,
+        hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+      });
+    }
+
+    function findStopIndex(nowMs) {
+      if (!schedule.length) return -1;
+      for (let i = 0; i < schedule.length; i++) {
+        if (new Date(schedule[i].utc).getTime() > nowMs) return Math.max(0, i - 1);
+      }
+      return schedule.length - 1;
+    }
+
+    function interpolatePosition(nowMs) {
+      const idx = findStopIndex(nowMs);
+      if (idx < 0 || idx >= schedule.length - 1) return schedule[idx]?.position || { lat: 0, lon: 0 };
+      const a = schedule[idx], b = schedule[idx + 1];
+      const ta = new Date(a.utc).getTime(), tb = new Date(b.utc).getTime();
+      const frac = Math.max(0, Math.min(1, (nowMs - ta) / (tb - ta)));
+      return {
+        lat: a.position.lat + (b.position.lat - a.position.lat) * frac,
+        lon: a.position.lon + (b.position.lon - a.position.lon) * frac,
+      };
+    }
+
+    function project(lat, lon) {
+      return {
+        x: (lon + 180) / 360 * MAP_W,
+        y: (90 - lat) / 180 * MAP_H,
+      };
+    }
+
+    function makeSnow() {
+      for (let i = 0; i < 40; i++) {
+        const f = document.createElement('div');
+        f.className = 'flake';
+        f.textContent = '•';
+        f.style.left = Math.random() * 100 + '%';
+        f.style.animationDuration = (4 + Math.random() * 8) + 's';
+        f.style.animationDelay = (Math.random() * 10) + 's';
+        f.style.opacity = 0.3 + Math.random() * 0.5;
+        els.snow.appendChild(f);
+      }
+    }
+
+    function renderStaticMap() {
+      // Grid lines.
+      for (let lon = -180; lon <= 180; lon += 30) {
+        const x = project(0, lon).x;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x); line.setAttribute('y1', 0);
+        line.setAttribute('x2', x); line.setAttribute('y2', MAP_H);
+        line.setAttribute('class', 'grid');
+        els.gridLayer.appendChild(line);
+      }
+      for (let lat = -90; lat <= 90; lat += 30) {
+        const y = project(lat, 0).y;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', 0); line.setAttribute('y1', y);
+        line.setAttribute('x2', MAP_W); line.setAttribute('y2', y);
+        line.setAttribute('class', 'grid');
+        els.gridLayer.appendChild(line);
+      }
+
+      // Cities.
+      const seen = new Set();
+      for (const stop of schedule) {
+        for (const city of stop.cities) {
+          const key = city.name;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const p = project(city.lat, city.lon);
+          const r = Math.max(2, Math.min(7, Math.log10(city.pop || 1000) / 1.5));
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', p.x); circle.setAttribute('cy', p.y);
+          circle.setAttribute('r', r);
+          circle.setAttribute('class', 'city-dot');
+          circle.setAttribute('data-city', JSON.stringify(city));
+          circle.setAttribute('data-stop', JSON.stringify(stop));
+          circle.addEventListener('mouseenter', (e) => {
+            const c = JSON.parse(e.target.getAttribute('data-city'));
+            const s = JSON.parse(e.target.getAttribute('data-stop'));
+            els.tickerText.innerHTML = `<strong>${c.name}, ${c.country}</strong><br>${c.fact}<br><em>Local arrival: ${formatLocalTime(new Date(s.utc).getTime(), c.timezone === 'UTC+8' ? 'Asia/Shanghai' : viewerTzName)}</em>`;
+          });
+          els.cityLayer.appendChild(circle);
+
+          if (stop.headline && city === stop.cities[0]) {
+            const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            label.setAttribute('x', p.x); label.setAttribute('y', p.y - r - 2);
+            label.setAttribute('class', 'city-label');
+            label.textContent = city.name;
+            els.cityLayer.appendChild(label);
+          }
+        }
+      }
+    }
+
+    function updateSanta(nowMs) {
+      const pos = interpolatePosition(nowMs);
+      const p = project(pos.lat, pos.lon);
+      els.santaLayer.innerHTML = '';
+
+      // Build trail from previous 20 stops.
+      const idx = findStopIndex(nowMs);
+      const trailPoints = [];
+      const start = Math.max(0, idx - 20);
+      for (let i = start; i <= idx; i++) {
+        const pp = project(schedule[i].position.lat, schedule[i].position.lon);
+        trailPoints.push(`${pp.x},${pp.y}`);
+      }
+      if (trailPoints.length > 1) {
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        poly.setAttribute('points', trailPoints.join(' '));
+        poly.setAttribute('class', 'trail');
+        els.trailLayer.appendChild(poly);
+      }
+
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      ring.setAttribute('cx', p.x); ring.setAttribute('cy', p.y);
+      ring.setAttribute('class', 'santa-ring');
+      els.santaLayer.appendChild(ring);
+
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+      dot.setAttribute('class', 'santa-dot');
+      els.santaLayer.appendChild(dot);
+
+      // Pan map gently to keep Santa in view, but respect user pan/zoom.
+      if (!userHasPanned) {
+        const wrap = els.mapWrap.getBoundingClientRect();
+        const scale = currentScale;
+        const targetX = wrap.width / 2 - p.x * scale;
+        const targetY = wrap.height / 2 - p.y * scale;
+        setTransform(targetX, targetY, scale);
+      }
+    }
+
+    let currentScale = 1;
+    let currentX = 0, currentY = 0;
+    let userHasPanned = false;
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0;
+    let panStartX = 0, panStartY = 0;
+
+    function setTransform(x, y, scale) {
+      currentX = x; currentY = y; currentScale = scale;
+      els.mapSvg.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+
+    els.mapWrap.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      userHasPanned = true;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      panStartX = currentX; panStartY = currentY;
+    });
+    window.addEventListener('mouseup', () => isDragging = false);
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      setTransform(panStartX + (e.clientX - dragStartX), panStartY + (e.clientY - dragStartY), currentScale);
+    });
+    els.mapWrap.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      userHasPanned = true;
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      const rect = els.mapWrap.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const newScale = Math.max(1, Math.min(8, currentScale * delta));
+      const newX = mx - (mx - currentX) * (newScale / currentScale);
+      const newY = my - (my - currentY) * (newScale / currentScale);
+      setTransform(newX, newY, newScale);
+    }, { passive: false });
+
+    function showOverlay(title, body) {
+      els.overlayTitle.textContent = title;
+      els.overlayBody.textContent = body;
+      els.overlay.classList.remove('hidden');
+    }
+    function hideOverlay() {
+      els.overlay.classList.add('hidden');
+    }
+
+    function viewerOffsetHours() {
+      return viewerTzOffsetMin / 60;
+    }
+
+    function parseOffset(tzStr) {
+      const m = tzStr.match(/^UTC([+-])(\d+)$/);
+      if (!m) return null;
+      return (m[1] === '+' ? 1 : -1) * parseInt(m[2], 10);
+    }
+
+    function findViewerNextStop(nowMs) {
+      // Find the next headline stop that has a city matching the viewer's offset.
+      const targetOff = viewerOffsetHours();
+      for (let i = 0; i < schedule.length; i++) {
+        const s = schedule[i];
+        if (!s.headline) continue;
+        const stopMs = new Date(s.utc).getTime();
+        if (stopMs <= nowMs) continue;
+        const match = s.cities.find(c => parseOffset(c.timezone) === targetOff);
+        if (match) return { stop: s, city: match };
+      }
+      return null;
+    }
+
+    function updateForYou(nowMs) {
+      if (state === 'before') {
+        const next = findViewerNextStop(nowMs);
+        if (next) {
+          els.forYouCity.textContent = next.city.name;
+          els.forYouWhen.textContent = `Local arrival: ${formatLocalTime(new Date(next.stop.utc).getTime(), viewerTzName)}`;
+          els.forYouCountdown.textContent = formatDuration(new Date(next.stop.utc).getTime() - nowMs);
+        } else {
+          els.forYouCity.textContent = 'Your timezone';
+          els.forYouWhen.textContent = 'Santa will update his route soon.';
+          els.forYouCountdown.textContent = formatDuration(START_UTC - nowMs);
+        }
+      } else if (state === 'live') {
+        const idx = findStopIndex(nowMs);
+        const s = schedule[idx];
+        const inCity = s && s.cities.find(c => parseOffset(c.timezone) === viewerOffsetHours());
+        const next = findViewerNextStop(nowMs);
+        if (inCity) {
+          els.forYouCity.textContent = inCity.name;
+          els.forYouWhen.textContent = 'Santa is overhead now!';
+          els.forYouCountdown.textContent = '✨ Here ✨';
+        } else if (next) {
+          els.forYouCity.textContent = next.city.name;
+          els.forYouWhen.textContent = `Next local arrival: ${formatLocalTime(new Date(next.stop.utc).getTime(), viewerTzName)}`;
+          els.forYouCountdown.textContent = formatDuration(new Date(next.stop.utc).getTime() - nowMs);
+        } else {
+          els.forYouCity.textContent = 'Mission complete';
+          els.forYouWhen.textContent = 'Santa has visited your part of the world.';
+          els.forYouCountdown.textContent = 'Done';
+        }
+      } else {
+        els.forYouCity.textContent = 'Mission complete';
+        els.forYouWhen.textContent = 'Santa has visited your part of the world.';
+        els.forYouCountdown.textContent = 'Done';
+      }
+      els.tzNote.textContent = `Showing times for ${viewerTzName.replace(/_/g, ' ')}`;
+    }
+
+    function updateTelemetry(nowMs) {
+      const idx = findStopIndex(nowMs);
+      if (idx < 0) return;
+      const s = schedule[idx];
+      const a = idx > 0 ? schedule[idx - 1] : s;
+      const b = idx < schedule.length - 1 ? schedule[idx + 1] : s;
+      const ta = new Date(a.utc).getTime(), tb = new Date(b.utc).getTime();
+      const frac = tb === ta ? 0 : (nowMs - ta) / (tb - ta);
+      const gifts = Math.round(a.stats.giftsDelivered + (b.stats.giftsDelivered - a.stats.giftsDelivered) * frac);
+      els.statGifts.textContent = gifts.toLocaleString();
+      els.statSpeed.textContent = a.stats.sleighSpeed;
+      els.statAlt.textContent = a.stats.altitude;
+      els.statTemp.textContent = a.stats.temperature;
+      els.tickerText.textContent = s.tagline || b.tagline || 'Santa is on schedule.';
+      els.reindeerList.innerHTML = '';
+      for (const r of s.reindeer || []) {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${r.name} <small style="color:var(--muted)">${r.role}</small></span><span style="color:var(--success)">${r.status}</span>`;
+        els.reindeerList.appendChild(li);
+      }
+    }
+
+    function tick() {
+      const nowMs = serverNow();
+      const now = new Date(nowMs);
+      els.clock.textContent = now.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+
+      if (nowMs < START_UTC) {
+        state = 'before';
+        els.status.textContent = 'Countdown to launch';
+        showOverlay(
+          'Santa is preparing for takeoff',
+          `The tracker goes live when the first timezone reaches 8:00 PM on December 24. That's in ${formatDuration(START_UTC - nowMs)}.`
+        );
+      } else if (nowMs > END_UTC) {
+        state = 'after';
+        els.status.textContent = 'Mission complete';
+        showOverlay(
+          'Mission complete',
+          'Santa has visited every timezone. Thank you for tracking with us. See you next year!'
+        );
+      } else {
+        state = 'live';
+        els.status.textContent = 'Live tracking';
+        hideOverlay();
+        updateSanta(nowMs);
+      }
+      updateForYou(nowMs);
+      updateTelemetry(nowMs);
+    }
+
+    init();
+  </script>
+</body>
+</html>
