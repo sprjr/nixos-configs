@@ -266,6 +266,15 @@
       });
     }
 
+    function formatLocalArrival(utcMs, tzStr) {
+      const off = parseOffset(tzStr);
+      if (off === null) return formatLocalTime(utcMs, viewerTzName);
+      const localMs = utcMs + off * 3600000;
+      return new Date(localMs).toLocaleTimeString('en-US', {
+        hour: 'numeric', minute: '2-digit'
+      }) + ` (${tzStr})`;
+    }
+
     function findStopIndex(nowMs) {
       if (!schedule.length) return -1;
       for (let i = 0; i < schedule.length; i++) {
@@ -343,7 +352,7 @@
           circle.addEventListener('mouseenter', (e) => {
             const c = JSON.parse(e.target.getAttribute('data-city'));
             const s = JSON.parse(e.target.getAttribute('data-stop'));
-            els.tickerText.innerHTML = `<strong>${c.name}, ${c.country}</strong><br>${c.fact}<br><em>Local arrival: ${formatLocalTime(new Date(s.utc).getTime(), c.timezone === 'UTC+8' ? 'Asia/Shanghai' : viewerTzName)}</em>`;
+            els.tickerText.innerHTML = `<strong>${c.name}, ${c.country}</strong><br>${c.fact}<br><em>Local arrival: ${formatLocalArrival(new Date(s.utc).getTime(), c.timezone)}</em>`;
           });
           els.cityLayer.appendChild(circle);
 

@@ -27,13 +27,10 @@ in
     ../../modules/homelab/donetick.nix
     ../../modules/homelab/kiwix-server.nix
     ../../modules/homelab/memos.nix
-    ../../modules/homelab/santa-tracker.nix
     # Systemd Timers
     ../../hosts/shikisha/cron/docker-findmy-restart.nix
     ../../modules/system/esp-tooling.nix
   ];
-
-  homelab.santa-tracker.enable = true;
 
   homelab.nfs-shares.shares = [
     { share = "Docker"; }

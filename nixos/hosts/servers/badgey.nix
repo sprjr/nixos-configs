@@ -6,7 +6,12 @@
 }:
 
 {
-  imports = [ ../../modules/system/sops.nix ];
+  imports = [
+    ../../modules/system/sops.nix
+    ../../modules/homelab/santa-tracker.nix
+  ];
+
+  homelab.santa-tracker.enable = true;
 
   services.hermes-fileshare.enable = true;
   homelab.frigate.enable = true;
