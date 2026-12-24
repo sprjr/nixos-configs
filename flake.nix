@@ -88,10 +88,8 @@
       url = "github:rccyx/thyx";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-cachyos-kernel = {
-      url = "github:xddxdd/nix-cachyos-kernel/release";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # No nixpkgs follows: overlays.pinned needs its own nixpkgs to hit cache.lantian.pub
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     # Staged: seanix Secure Boot (see GUIDE-seanix-secureboot.md)
     #lanzaboote = {
     #  url = "github:nix-community/lanzaboote/v1.2.0";

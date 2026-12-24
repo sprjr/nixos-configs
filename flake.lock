@@ -7889,9 +7889,7 @@
       "inputs": {
         "flake-compat": "flake-compat_42",
         "flake-parts": "flake-parts_3",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
+        "nixpkgs": "nixpkgs_108"
       },
       "locked": {
         "lastModified": 1796513996,
@@ -10640,6 +10638,22 @@
     },
     "nixpkgs_108": {
       "locked": {
+        "lastModified": 1796497244,
+        "narHash": "sha256-GaA1T3133ba67LHkcnSEELOVLJjlrnKm3ZtBelxnkEw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d9de78928f73d383d88bf4a88ed919277fad33fb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable-small",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_109": {
+      "locked": {
         "lastModified": 1797161735,
         "narHash": "sha256-dyyYOk2fRYJuzanXYSyrb8XfqN252+8OcNJwx8cacqk=",
         "owner": "NixOS",
@@ -10650,22 +10664,6 @@
       "original": {
         "owner": "nixos",
         "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_109": {
-      "locked": {
-        "lastModified": 1787736819,
-        "narHash": "sha256-cV5xEJJK3BvhU8rEd4mC9UsmDi5qscv/kzGPhBRC5WA=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "9fbb54b33e91ee4ca368e35a78e0613c720600b3",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -10683,6 +10681,22 @@
         "owner": "NixOS",
         "repo": "nixpkgs",
         "rev": "fa804edfb7869c9fb230e174182a8a1a7e512c40",
+        "type": "github"
+      }
+    },
+    "nixpkgs_110": {
+      "locked": {
+        "lastModified": 1787736819,
+        "narHash": "sha256-cV5xEJJK3BvhU8rEd4mC9UsmDi5qscv/kzGPhBRC5WA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "9fbb54b33e91ee4ca368e35a78e0613c720600b3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
         "type": "github"
       }
     },
@@ -13142,7 +13156,7 @@
         "nix-on-droid": "nix-on-droid_4",
         "nixos-facter-modules": "nixos-facter-modules",
         "nixos-hardware": "nixos-hardware_10",
-        "nixpkgs": "nixpkgs_108",
+        "nixpkgs": "nixpkgs_109",
         "nixpkgs-stable": "nixpkgs-stable_7",
         "nvidia-patch": "nvidia-patch",
         "sops-nix": "sops-nix",
@@ -18335,7 +18349,7 @@
     "voxtype": {
       "inputs": {
         "flake-utils": "flake-utils_197",
-        "nixpkgs": "nixpkgs_109"
+        "nixpkgs": "nixpkgs_110"
       },
       "locked": {
         "lastModified": 1795832040,
