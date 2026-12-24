@@ -25,6 +25,7 @@ in
       enable = true;
       virtualHosts = {
         ":${toString cfg.port}" = {
+          listenAddresses = [ "0.0.0.0" ];
           extraConfig = ''
             root * ${staticDir}
             file_server
