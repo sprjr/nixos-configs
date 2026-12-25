@@ -137,6 +137,19 @@
         respond 403
       '';
     };
+    virtualHosts."nightshift.mesh.rawliyosh.com" = {
+      listenAddresses = [ "100.92.2.143" ];
+      extraConfig = ''
+        tls internal
+        encode gzip zstd
+        @mesh remote_ip 100.64.0.0/10
+        handle @mesh {
+          root * /var/lib/nightshift-site
+          file_server
+        }
+        respond 403
+      '';
+    };
   };
 
   systemd.services.caddy = {
