@@ -56,6 +56,7 @@ let
     "cronjob"
     "blender"
     "ha"
+    "opentodo"
   ];
   coderToolsets = mkToolsets [
     "terminal"
@@ -127,6 +128,19 @@ let
     context_length = 16384;
   };
 
+  opentodoCli = pkgs.callPackage ../../../pkgs/opentodo-cli { };
+
+  # Unlocks the OpenTodo account key in the agent container, then hands stdio to the MCP bridge.
+  opentodoMcp = pkgs.writeText "ot-mcp" ''
+    #!/bin/sh
+    export OPENTODO_CONFIG=/opt/data/opentodo/config.json
+    ot=/opt/data/bin/ot
+    "$ot" auth set-token "$(cat /opt/data/opentodo/token)" --server https://todo.rawliyosh.com >&2
+    "$ot" encryption unlock --passphrase-file /opt/data/opentodo/passphrase >&2 \
+      || echo "ot-mcp: unlock failed, using the key already on disk" >&2
+    exec "$ot" mcp --decrypt
+  '';
+
   mcpServers = ''
     mcp_servers:
       blender:
@@ -136,6 +150,11 @@ let
         url: http://shikisha:8123/api/mcp
         headers:
           Authorization: "Bearer ''${HA_TOKEN}"
+      opentodo:
+        command: /opt/data/bin/ot-mcp
+        args: []
+        timeout: 120
+        trust: untrusted
   '';
 
   pluginsBlock = ''
@@ -615,6 +634,13 @@ in
     format = "binary";
   };
 
+  sops.secrets."opentodo/mcp-token" = {
+    restartUnits = [ "hermes-agent-init.service" ];
+  };
+  sops.secrets."opentodo/e2ee-passphrase" = {
+    restartUnits = [ "hermes-agent-init.service" ];
+  };
+
   sops.secrets."glap/env-file" = {
     owner = "root";
     mode = "0400";
@@ -677,6 +703,8 @@ in
     "d /var/lib/hermes-agent/profiles/home 0755 root root -"
     "d /var/lib/hermes-agent/profiles/voice 0755 root root -"
     "d /var/lib/hermes-agent/references 0755 root root -"
+    "d /var/lib/hermes-agent/bin 0755 10000 10000 -"
+    "d /var/lib/hermes-agent/opentodo 0700 10000 10000 -"
   ];
 
   systemd.services.hermes-agent-init = {
@@ -708,6 +736,17 @@ in
       # Delegation script
       cp ${delegateScript} /var/lib/hermes-agent/delegate.py
       chmod 755 /var/lib/hermes-agent/delegate.py
+
+      # OpenTodo MCP bridge (E2EE key stays in this container, never on the server)
+      install -Dm755 ${opentodoCli}/bin/ot /var/lib/hermes-agent/bin/ot
+      cp ${opentodoMcp} /var/lib/hermes-agent/bin/ot-mcp
+      chmod 755 /var/lib/hermes-agent/bin/ot-mcp
+      cp ${config.sops.secrets."opentodo/mcp-token".path} /var/lib/hermes-agent/opentodo/token
+      cp ${
+        config.sops.secrets."opentodo/e2ee-passphrase".path
+      } /var/lib/hermes-agent/opentodo/passphrase
+      chmod 600 /var/lib/hermes-agent/opentodo/token /var/lib/hermes-agent/opentodo/passphrase
+      chown -R 10000:10000 /var/lib/hermes-agent/bin /var/lib/hermes-agent/opentodo
 
       # API reference files
       cp ${
