@@ -281,6 +281,7 @@
               #./nixos/modules/homelab/certbot-mumble.nix
               ./nixos/modules/homelab/mosquitto.nix
               ./nixos/modules/homelab/jellyfin.nix
+              ./nixos/modules/homelab/ersatztv.nix
               ./nixos/modules/homelab/radicale.nix
               ./nixos/modules/homelab/lubelogger.nix
               ./nixos/modules/homelab/paperless.nix
