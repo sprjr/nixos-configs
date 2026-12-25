@@ -677,6 +677,7 @@ in
     "d /var/lib/hermes-agent/profiles/home 0755 root root -"
     "d /var/lib/hermes-agent/profiles/voice 0755 root root -"
     "d /var/lib/hermes-agent/references 0755 root root -"
+    "d /var/lib/nightshift-site 0755 10000 10000 -"
   ];
 
   systemd.services.hermes-agent-init = {
@@ -794,6 +795,7 @@ in
     ];
     volumes = [
       "/var/lib/hermes-agent:/opt/data"
+      "/var/lib/nightshift-site:/opt/data/nightshift-site"
     ];
     environmentFiles = [
       config.sops.templates."hermes-agent-env".path
