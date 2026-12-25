@@ -116,9 +116,6 @@ in
       "tools.rawliyosh.com" = proxyAuthRoute "${macnnix}:40001";
       "pdf.rawlinson.xyz" = proxyAuthRoute "${macnnix}:38080";
 
-      # badgey
-      "santa.rawliyosh.com" = proxy "badgey:8300";
-
       # local
       "ld.rawliyosh.com" = proxy "localhost:9091";
       "status.rawliyosh.com" = proxyAuthRoute "localhost:3551";
