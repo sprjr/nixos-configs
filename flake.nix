@@ -12,10 +12,6 @@
       url = "github:nlewo/comin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    bootvine = {
-      url = "git+https://codeberg.org/wvhulle/bootvine";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     kotoba = {
       url = "github:sprjr/kotoba";
       inputs.nixpkgs.follows = "nixpkgs";
