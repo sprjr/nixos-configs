@@ -112,7 +112,7 @@ in
   config = {
     home.packages = with pkgs; [
       (if config.patrick.home.opencode.envFile != null then
-        opencodeWithEnv config.patrick.home.opencode.envFile
+        lib.hiPrio (opencodeWithEnv config.patrick.home.opencode.envFile)
       else
         opencode
       )
