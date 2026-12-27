@@ -25,7 +25,6 @@ in
     ../../modules/homelab/vikunja.nix
     ../../modules/homelab/opentodo.nix
     ../../modules/homelab/donetick.nix
-    ../../modules/homelab/kiwix-server.nix
     ../../modules/homelab/memos.nix
     # Systemd Timers
     ../../hosts/shikisha/cron/docker-findmy-restart.nix
@@ -261,10 +260,6 @@ in
   homelab.k3s = {
     enable = true;
     role = "server";
-  };
-
-  homelab.kiwix-server = {
-    enable = true;
   };
 
   homelab.memos = {
