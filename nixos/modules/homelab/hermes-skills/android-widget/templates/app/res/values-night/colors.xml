@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">@android:color/system_neutral1_900</color>
+    <color name="text">@android:color/system_neutral1_50</color>
+    <color name="muted">@android:color/system_neutral2_200</color>
+    <color name="ok">#FF8FD9A0</color>
+    <color name="warn">#FFFFB870</color>
+    <color name="bad">#FFFFB4AB</color>
+</resources>

@@ -14,6 +14,7 @@ keys.txt
 # Tests
 tests/
 scripts/
+!nixos/modules/homelab/hermes-skills/*/scripts/
 sandbox/
 
 # Ignore all environment files

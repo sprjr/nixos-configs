@@ -138,6 +138,15 @@ let
           Authorization: "Bearer ''${HA_TOKEN}"
   '';
 
+  # Skills from this repo, copied by hermes-agent-init on every start
+  managedSkills = "/opt/data/managed-skills";
+
+  skillsBlock = ''
+    skills:
+      external_dirs:
+        - ${managedSkills}
+  '';
+
   pluginsBlock = ''
     plugins:
       auto_apply: false
@@ -157,6 +166,10 @@ let
       subagent_auto_approve: false
     terminal:
       env: local
+      env_passthrough:
+        - GLAP_TOKEN
+        - PROMETHEUS_URL
+        - LOKI_URL
     dashboard:
       theme: mono
     memory:
@@ -181,6 +194,8 @@ let
         allow_from:
           - "8689937825"
     skills:
+      external_dirs:
+        - ${managedSkills}
       auto_load:
         - i-have-adhd
     webapp:
@@ -222,6 +237,7 @@ let
     ${coderModel}
     ${coderToolsets}
     ${pluginsBlock}
+    ${skillsBlock}
     delegation:
       model: deepseek-v4.1-flash:1214
     terminal:
@@ -232,6 +248,7 @@ let
     ${coderProModel}
     ${coderToolsets}
     ${pluginsBlock}
+    ${skillsBlock}
     delegation:
       model: deepseek-v4.1-flash:1214
     terminal:
@@ -677,6 +694,9 @@ in
     "d /var/lib/hermes-agent/profiles/home 0755 root root -"
     "d /var/lib/hermes-agent/profiles/voice 0755 root root -"
     "d /var/lib/hermes-agent/references 0755 root root -"
+    "d /var/lib/hermes-agent/android-widget 0755 10000 10000 -"
+    "d /var/lib/hermes-agent/.cache 0755 10000 10000 -"
+    "d /var/lib/hermes-agent/.cache/android-widget-sdk 0755 10000 10000 -"
     "d /var/lib/nightshift-site 0755 10000 10000 -"
   ];
 
@@ -730,6 +750,10 @@ in
       rm -rf /var/lib/hermes-agent/plugins/memos
       cp -r ${./hermes-plugins/memos} /var/lib/hermes-agent/plugins/memos
       chmod -R a+rX /var/lib/hermes-agent/plugins
+
+      # Skills managed in this repo
+      rm -rf /var/lib/hermes-agent/managed-skills
+      cp -r ${./hermes-skills} /var/lib/hermes-agent/managed-skills
 
       # Coder profile
       cp ${coderConfigYaml} /var/lib/hermes-agent/profiles/coder/config.yaml
