@@ -103,7 +103,7 @@ let
     api_key = true;
   };
   coderModel = mkModelBlock {
-    model = "kimi-k2.7-code";
+    model = "kimi-k3.1-pro";
     api_key = true;
   };
   coderProModel = mkModelBlock {
