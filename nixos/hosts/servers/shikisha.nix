@@ -21,6 +21,7 @@ in
 {
   imports = [
     home-manager.nixosModules.home-manager
+    ../../modules/homelab/home-assistant.nix
     ../../modules/homelab/syncthing-hub.nix
     ../../modules/homelab/vikunja.nix
     ../../modules/homelab/opentodo.nix
