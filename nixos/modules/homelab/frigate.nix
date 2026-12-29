@@ -186,6 +186,7 @@ in
     networking.firewall = {
       allowedTCPPorts = [
         80
+        1984
         8554
         8555
       ];
