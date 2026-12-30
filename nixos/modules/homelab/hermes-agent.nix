@@ -162,6 +162,13 @@ let
       auto_apply: false
       enabled:
         - hermes-mobile-app-connector
+        - local-extract
+        - outbound-guard
+  '';
+
+  webBlock = ''
+    web:
+      extract_backend: local-extract
   '';
 
   hermesConfigYaml = pkgs.writeText "hermes-config.yaml" ''
@@ -169,6 +176,7 @@ let
     ${mcpServers}
     ${triageToolsets}
     ${pluginsBlock}
+    ${webBlock}
     delegation:
       max_iterations: 60
       max_concurrent_children: 3
@@ -231,6 +239,7 @@ let
     ${triageModel}
     ${voiceToolsets}
     ${pluginsBlock}
+    ${webBlock}
   '';
 
   voiceSoulMd = pkgs.writeText "hermes-voice-SOUL.md" ''
@@ -241,6 +250,7 @@ let
     ${coderModel}
     ${coderToolsets}
     ${pluginsBlock}
+    ${webBlock}
     delegation:
       model: deepseek-v4.1-flash:1214
     terminal:
@@ -251,6 +261,7 @@ let
     ${coderProModel}
     ${coderToolsets}
     ${pluginsBlock}
+    ${webBlock}
     delegation:
       model: deepseek-v4.1-flash:1214
     terminal:
@@ -261,6 +272,7 @@ let
     ${researcherModel}
     ${researcherToolsets}
     ${pluginsBlock}
+    ${webBlock}
     delegation:
       model: deepseek-v4.1-flash:1214
       max_iterations: 150
@@ -719,6 +731,11 @@ in
       config.sops.templates."hermes-default-env".file
       ./hermes-plugins/memos/__init__.py
       ./hermes-plugins/memos/plugin.yaml
+      ./hermes-plugins/local-extract/__init__.py
+      ./hermes-plugins/local-extract/extractor.py
+      ./hermes-plugins/local-extract/plugin.yaml
+      ./hermes-plugins/outbound-guard/__init__.py
+      ./hermes-plugins/outbound-guard/plugin.yaml
     ];
     serviceConfig = {
       Type = "oneshot";
@@ -764,10 +781,14 @@ in
       } /var/lib/hermes-agent/references/monitoring-api.md
       chmod 644 /var/lib/hermes-agent/references/*.md
 
-      # Memory provider plugins
+      # Plugins
       mkdir -p /var/lib/hermes-agent/plugins
       rm -rf /var/lib/hermes-agent/plugins/memos
       cp -r ${./hermes-plugins/memos} /var/lib/hermes-agent/plugins/memos
+      rm -rf /var/lib/hermes-agent/plugins/local-extract
+      cp -r ${./hermes-plugins/local-extract} /var/lib/hermes-agent/plugins/local-extract
+      rm -rf /var/lib/hermes-agent/plugins/outbound-guard
+      cp -r ${./hermes-plugins/outbound-guard} /var/lib/hermes-agent/plugins/outbound-guard
       chmod -R a+rX /var/lib/hermes-agent/plugins
 
       # Coder profile
@@ -866,6 +887,13 @@ in
   systemd.services.podman-hermes-agent = {
     after = [ "sops-secrets-rendered.service" ];
     requires = [ "sops-secrets-rendered.service" ];
+    restartTriggers = [
+      ./hermes-plugins/local-extract/__init__.py
+      ./hermes-plugins/local-extract/extractor.py
+      ./hermes-plugins/local-extract/plugin.yaml
+      ./hermes-plugins/outbound-guard/__init__.py
+      ./hermes-plugins/outbound-guard/plugin.yaml
+    ];
   };
 
   networking.firewall.interfaces = lib.genAttrs [ "tailscale0" "netbird0" "enp0s31f6" ] (iface: {
