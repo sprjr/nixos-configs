@@ -33,9 +33,6 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    voxtype = {
-      url = "github:peteonrails/voxtype/v1.3.2";
-    };
     concord = {
       url = "github:chojs23/concord/v2.8.0";
     };
@@ -149,7 +146,6 @@
       flake-utils,
       ghostty,
       heywoodlh-configs,
-      voxtype,
       concord,
       home-manager,
       hokum,

@@ -67,8 +67,6 @@ in
     # Same for Hyprland: its waybar/control-center read config.lib.stylix, and
     # shikisha doesn't import the stylix module (headless server).
     patrick.home.hyprland.enable = lib.mkForce false;
-    # voxtype is desktop dictation; its vulkan build is uncached and compiles from source here
-    programs.voxtype.enable = lib.mkForce false;
   };
 
   # Zen Kernel (default is undeclared, or `pkgs.linuxPackages_latest;`

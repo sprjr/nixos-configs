@@ -5,7 +5,6 @@
   home-manager,
   ags,
   caelestia-shell,
-  voxtype,
   concord,
   sops-nix,
   spicetify-nix,
@@ -56,7 +55,6 @@
         dark-wallpaper-laptop
         ags
         spicetify-nix
-        voxtype
         concord
         hokum
         kotoba
