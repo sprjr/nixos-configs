@@ -104,11 +104,11 @@ let
     api_key = true;
   };
   coderModel = mkModelBlock {
-    model = "kimi-k3.1-pro";
+    model = "kimi-k3.2-flash";
     api_key = true;
   };
   coderProModel = mkModelBlock {
-    model = "kimi-k3.1-pro";
+    model = "kimi-k3.2-flash";
     api_key = true;
   };
   researcherModel = mkModelBlock {
