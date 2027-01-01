@@ -9,6 +9,12 @@ let
   macnnix = "macnnix";
   stargazer = "stargazer";
 
+  # 404 for probes of secret dotfiles
+  dotGuard = ''
+    @dotfiles path_regexp dotfiles (?i)(^|/)\.(env|aws|git|ssh|docker|npmrc|netrc)(\.|/|$)
+    respond @dotfiles "404. The Earl is Grey, the Tea is Hot." 404
+  '';
+
   authentik = ''
     reverse_proxy /outpost.goauthentik.io/* http://${shikisha}:9000
     forward_auth http://${shikisha}:9000 {
@@ -18,14 +24,14 @@ let
   '';
 
   proxy = upstream: {
-    extraConfig = ''
+    extraConfig = dotGuard + ''
       reverse_proxy ${upstream}
     '';
   };
 
   # Authentik forward auth as top-level directives
   proxyAuth = upstream: {
-    extraConfig = authentik + ''
+    extraConfig = dotGuard + authentik + ''
       reverse_proxy ${upstream}
     '';
   };
@@ -34,6 +40,7 @@ let
   proxyAuthRoute = upstream: {
     extraConfig = ''
       route {
+      ${dotGuard}
       ${authentik}
       reverse_proxy ${upstream}
       }
@@ -42,7 +49,7 @@ let
 
   # Authentik forward auth with rewritten forwarded host
   proxyAuthPort = host: port: {
-    extraConfig = authentik + ''
+    extraConfig = dotGuard + authentik + ''
       encode gzip
       tls acme@rawliyosh.com
       reverse_proxy /* ${host}:${toString port} {
@@ -74,6 +81,7 @@ in
 
       # wopr
       "audiobooks.rawliyosh.com".extraConfig = ''
+        ${dotGuard}
         encode gzip zstd
         reverse_proxy ${wopr}:23378
       '';
@@ -89,6 +97,7 @@ in
 
       # shikisha
       "auth.rawliyosh.com".extraConfig = ''
+        ${dotGuard}
         reverse_proxy http://${shikisha}:9000 {
             header_up X-Forwarded-Proto {scheme}
             header_up X-Forwarded-Host {host}
